@@ -113,7 +113,7 @@ nav.links a:hover{background:var(--blush)}
 </header>
 
 <nav class="links"><div class="wrap">
- <a href="#meal">식단</a><a href="#shop">장보기</a><a href="#deli">배달·간식</a><a href="#qa">상태 Q&A</a><a href="#todo">한 번 할 일</a><a href="#plan">진료 일정</a><a href="#know">알아야 할 것</a><a href="#log">기록</a><a href="#set">설정</a>
+ <a href="#meal">식단</a><a href="#cal">식사 달력</a><a href="#shop">장보기</a><a href="#deli">배달·간식</a><a href="#qa">상태 Q&A</a><a href="#todo">한 번 할 일</a><a href="#plan">진료 일정</a><a href="#know">알아야 할 것</a><a href="#log">기록</a><a href="#set">설정</a>
 </div></nav>
 
 <style>
@@ -151,6 +151,36 @@ nav.links a:hover{background:var(--blush)}
  <div class="meals" id="meals"></div>
  <div class="recipe" id="recipe" hidden></div>
  <p class="tip">입덧이 심한 날엔 식단보다 <b>먹을 수 있는 것을 조금씩 자주</b> 먹는 게 먼저예요. 차갑고 냄새가 덜한 음식(과일, 크래커, 차가운 밥, 두유)이 잘 넘어가는 경우가 많아요.</p>
+</div></section>
+
+<style>
+.calh{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.calh h3{flex:1;font-size:24px;text-align:center}
+.calh button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .wd{text-align:center;font-size:13px;color:var(--muted);padding:4px 0}
+.cal .c{min-height:64px;border-radius:10px;background:var(--card);border:1px solid transparent;padding:6px;text-align:start;display:flex;flex-direction:column;gap:3px;font-size:12px;line-height:1.3;overflow:hidden}
+.cal .c.out{opacity:.35}.cal .c.td{border-color:var(--ok)}.cal .c.sel{background:var(--ok);color:var(--on)}
+.cal .c .dn{font-size:14px;font-weight:500}
+.cal .dots{display:flex;gap:3px}.cal .dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor;opacity:.5}.cal .dots i.on{background:currentColor;opacity:1}
+.cal .tx{display:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legend{font-size:13px;color:var(--muted);margin-top:8px}
+.eat{margin-top:16px;background:var(--card);border-radius:16px;padding:18px}
+.eat h3{font-size:22px;margin-bottom:12px}
+.eat label{display:grid;gap:4px;margin-bottom:12px;font-size:14px;color:var(--muted)}
+.eat .row{display:flex;gap:8px}
+.eat input{flex:1;height:46px;font-family:inherit;font-size:16px;color:var(--ink);border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px}
+.eat .same{flex:none;height:46px;padding:0 12px;border-radius:10px;border:1px solid var(--ok);background:none;color:var(--ok);font-size:14px}
+.eat .saved{font-size:13px;color:var(--ok);min-height:18px}
+@media(min-width:900px){.cal .c{min-height:110px}.cal .tx{display:block}.cal .dots{display:none}}
+</style>
+<section id="cal"><div class="wrap">
+ <h2>식사 기록 달력</h2>
+ <p class="lead">날짜를 누르면 그날 실제로 먹은 걸 적을 수 있어요. 칸에는 계획한 메뉴가 흐리게 들어가 있어서, 그대로 먹었으면 <b>계획대로</b>를 누르면 돼요. 동그라미는 아침·점심·저녁 기록 여부예요.</p>
+ <div class="calh"><button id="cprev" aria-label="이전 달">◀</button><h3 id="ctitle"></h3><button id="cnext" aria-label="다음 달">▶</button></div>
+ <div class="cal" id="calg"></div>
+ <p class="legend">● 기록함 ○ 아직 안 적음 · 아점은 점심 칸에 적으세요</p>
+ <div class="eat" id="eat"></div>
 </div></section>
 
 <style>
@@ -724,7 +754,7 @@ const WEEK={
 };
 
 const today=key(new Date());
-const S={lmp:null,view:today,checks:new Set(),notes:{},tasks:new Set(),custom:[],memo:'',mealDate:today,times:{...TDEF},mealOv:{},recipe:null,editing:null,shop:new Set(),qa:[],me:''};
+const S={lmp:null,view:today,checks:new Set(),notes:{},tasks:new Set(),custom:[],memo:'',mealDate:today,times:{...TDEF},calMonth:[new Date().getFullYear(),new Date().getMonth()],calSel:today,eaten:{},mealOv:{},recipe:null,editing:null,shop:new Set(),qa:[],me:''};
 const ga=d=>dn(d)-dn(S.lmp);
 
 function renderTop(){
@@ -799,6 +829,28 @@ function renderDeli(){
  $('dl').innerHTML=DELI.map(g=>`<div class="card"><h3><span class="dot" style="background:${g.c}"></span>${g.h}</h3><ul>${g.l.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul></div>`).join('');
 }
 
+
+// ===== 식사 기록 달력 =====
+const EK=[['b','아침',0],['l','점심 (아점)',1],['n','저녁',3],['s','간식',2]];
+function planOf(d){const m=mealsFor(d);return {b:label(m[0].v),l:label(m[1].v),n:label(m[3].v),s:label(m[2].v)}}
+function renderCal(){
+ const [y,mo]=S.calMonth,first=new Date(y,mo,1),start=new Date(y,mo,1-first.getDay());
+ $('ctitle').textContent=`${y}년 ${mo+1}월`;
+ let h=WD.map(w=>`<div class="wd">${w}</div>`).join('');
+ for(let i=0;i<42;i++){const x=new Date(start);x.setDate(start.getDate()+i);const d=key(x),e=S.eaten[d]||{};
+  if(i>=35&&x.getMonth()!==mo)break;
+  h+=`<button class="c ${x.getMonth()!==mo?'out':''} ${d===today?'td':''} ${d===S.calSel?'sel':''}" data-cd="${d}"><span class="dn">${x.getDate()}</span><span class="dots">${['b','l','n'].map(k=>`<i class="${e[k]?'on':''}"></i>`).join('')}</span>${['b','l','n'].map(k=>e[k]?`<span class="tx">${esc(e[k])}</span>`:'').join('')}</button>`}
+ $('calg').innerHTML=h;
+ renderEat();
+}
+function renderEat(){
+ const el=$('eat');if(el.contains(document.activeElement))return;
+ const d=S.calSel,x=parse(d),e=S.eaten[d]||{},p=planOf(d);
+ el.innerHTML=`<h3>${x.getMonth()+1}월 ${x.getDate()}일 (${WD[x.getDay()]}) 먹은 것</h3>`+EK.map(([k,n])=>`<label>${n}<span class="row"><input data-ek="${k}" value="${esc(e[k]||'')}" placeholder="${esc(p[k])}"><button class="same" data-same="${k}">계획대로</button></span></label>`).join('')+'<div class="saved" id="esaved"></div>';
+}
+let et;
+function saveEat(){const d=S.calSel,o={d};document.querySelectorAll('#eat [data-ek]').forEach(i=>{o[i.dataset.ek]=i.value.trim()});S.eaten[d]=o;clearTimeout(et);et=setTimeout(()=>{save('eaten/'+d,o);$('esaved').textContent='저장했어요';renderCalGrid()},600)}
+function renderCalGrid(){const f=$('eat').contains(document.activeElement);renderCal();if(!f)renderEat()}
 // ===== 상태 Q&A =====
 function guide(q){
  const hits=FAQ.filter(f=>f.k.some(k=>q.includes(k)));
@@ -845,7 +897,7 @@ function renderLog(){
 
 function renderMemo(){const m=$('pmemo');if(document.activeElement!==m)m.value=S.memo}
 function renderTimes(){for(const k in TDEF){const e=$('t_'+k);if(e&&document.activeElement!==e)e.value=S.times[k]}}
-function all(){renderTimes();renderTop();renderChecks();renderMeals();renderShop();renderDeli();renderTasks();renderPlan();renderLog();renderMemo();renderQA();if(S.lmp)$('lmp').value=S.lmp}
+function all(){renderTimes();renderTop();renderChecks();renderMeals();renderCal();renderShop();renderDeli();renderTasks();renderPlan();renderLog();renderMemo();renderQA();if(S.lmp)$('lmp').value=S.lmp}
 all();
 
 // ===== Firebase =====
@@ -875,6 +927,12 @@ $('meals').addEventListener('click',e=>{
 });
 $('meals').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='edin'){e.preventDefault();saveMeal(S.editing)}});
 $('shoplist').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b)return;const q=b.dataset.sp;if(S.shop.has(q)){S.shop.delete(q);del('shop/'+q)}else{S.shop.add(q);save('shop/'+q,{done:true})}renderShop()});
+
+$('cprev').onclick=()=>{let[y,m]=S.calMonth;m--;if(m<0){m=11;y--}S.calMonth=[y,m];renderCal()};
+$('cnext').onclick=()=>{let[y,m]=S.calMonth;m++;if(m>11){m=0;y++}S.calMonth=[y,m];renderCal()};
+$('calg').addEventListener('click',e=>{const b=e.target.closest('[data-cd]');if(!b)return;S.calSel=b.dataset.cd;document.activeElement?.blur?.();renderCal();renderEat();$('eat').scrollIntoView({behavior:'smooth',block:'nearest'})});
+$('eat').addEventListener('input',e=>{if(e.target.dataset.ek)saveEat()});
+$('eat').addEventListener('click',e=>{const b=e.target.closest('[data-same]');if(!b)return;const i=$('eat').querySelector(`[data-ek="${b.dataset.same}"]`);i.value=i.placeholder;saveEat()});
 // Q&A
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(!b)return;const t=$('qtext');t.value=(t.value?t.value+' ':'')+b.dataset.ch;t.focus()});
 $('qgo').onclick=()=>{const q=$('qtext').value.trim();if(!q)return;$('ans').innerHTML=guide(q);if(db)addDoc(collection(db,'qa'),{d:today,q,a:'',by:S.me,at:serverTimestamp()}).catch(fail);$('qtext').value=''};
@@ -910,6 +968,7 @@ function listen(){
   onSnapshot(doc(db,'memo','main'),s=>{S.memo=s.exists()?(s.data().t||''):'';renderMemo()},fail),
   onSnapshot(query(collection(db,'meals'),where('d','>=',add(today,-1))),q=>{S.mealOv={};q.docs.forEach(x=>{const o=x.data();S.mealOv[o.d]=o.o||{}});if(S.editing==null)renderMeals();renderShop()},fail),
   onSnapshot(doc(db,'settings','times'),s=>{if(s.exists()){S.times={...TDEF,...s.data()};all()}},fail),
+  onSnapshot(collection(db,'eaten'),q=>{q.docs.forEach(x=>{const o=x.data();if(o.d)S.eaten[o.d]=o});renderCalGrid()},fail),
   onSnapshot(collection(db,'shop'),q=>{S.shop=new Set(q.docs.map(x=>x.id));renderShop()},fail),
   onSnapshot(collection(db,'qa'),q=>{S.qa=q.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(b.at?.seconds||9e9)-(a.at?.seconds||9e9));renderQA()},fail)
  );
