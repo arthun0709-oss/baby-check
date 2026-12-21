@@ -113,26 +113,73 @@ nav.links a:hover{background:var(--blush)}
 </header>
 
 <nav class="links"><div class="wrap">
- <a href="#meal">식단</a><a href="#todo">한 번 할 일</a><a href="#plan">진료 일정</a><a href="#know">알아야 할 것</a><a href="#log">기록</a><a href="#set">설정</a>
+ <a href="#meal">식단</a><a href="#shop">장보기</a><a href="#deli">배달·간식</a><a href="#qa">상태 Q&A</a><a href="#todo">한 번 할 일</a><a href="#plan">진료 일정</a><a href="#know">알아야 할 것</a><a href="#log">기록</a><a href="#set">설정</a>
 </div></nav>
 
 <style>
-.meals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.meal{background:var(--card);border-radius:14px;padding:16px}
-.meal b{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
-.meal span{font-size:17px}
-.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:16px;max-width:420px}
-.days button{height:44px;border-radius:22px;border:1px solid var(--line);background:none;padding:0}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:16px;max-width:560px}
+.days button{height:56px;border-radius:14px;border:1px solid var(--line);background:none;padding:0;line-height:1.2;font-size:14px}
+.days button small{display:block;font-size:12px;color:var(--muted)}
 .days button[aria-pressed=true]{background:var(--ok);color:var(--on);border-color:var(--ok)}
+.days button[aria-pressed=true] small{color:var(--on)}
+.meals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.meal{background:var(--card);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.meal.snack{background:transparent;border:1px dashed var(--line)}
+.meal .h{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}
+.meal .h button{border:0;background:none;color:var(--muted);height:32px;padding:0 6px;font-size:13px}
+.meal .n{font-size:17px;flex:1}
+.meal .r{align-self:flex-start;border:1px solid var(--ok);color:var(--ok);background:none;border-radius:16px;height:34px;padding:0 12px;font-size:14px}
+.meal .mine{font-size:12px;color:var(--ok)}
+.meal input{width:100%;height:40px;font-family:inherit;font-size:16px;color:inherit;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px}
+.recipe{margin-top:16px;background:var(--card);border-radius:16px;padding:18px 20px}
+.recipe h3{font-size:22px;margin-bottom:4px}
+.recipe .meta{color:var(--muted);font-size:14px;margin-bottom:12px}
+.rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px}
+.recipe ul,.recipe ol{margin:0;padding-inline-start:20px}.recipe li{margin-bottom:4px}
+.recipe h4{margin:0 0 6px;font-size:15px;color:var(--muted);font-weight:500}
+.buy{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.buy a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:16px;padding:6px 12px;background:var(--bg)}
+.ptip{margin-top:12px;font-size:15px;background:var(--blush);border-radius:10px;padding:10px 12px}
 .tip{margin-top:16px;font-size:15px;color:var(--muted)}
-@media(max-width:760px){.meals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.meals{grid-template-columns:repeat(2,minmax(0,1fr))}.meal.big{grid-column:span 2}}
+@media(max-width:600px){.rgrid{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section id="meal"><div class="wrap">
- <h2>오늘의 식단 가이드</h2>
- <p class="lead">임신 초기에 맞춘 일주일 순환 식단이에요. 엽산이 많은 채소·콩·잘 익힌 단백질 위주이고, 간 요리는 넣지 않았어요.</p>
+ <h2>식단</h2>
+ <p class="lead">오늘부터 7일 식단이에요. 끼니 사이 간식도 함께 적었어요. <b>✎</b>를 누르면 그날 메뉴를 바꿀 수 있고, 두 사람 화면에 같이 반영돼요.</p>
  <div class="days" id="days"></div>
  <div class="meals" id="meals"></div>
+ <div class="recipe" id="recipe" hidden></div>
  <p class="tip">입덧이 심한 날엔 식단보다 <b>먹을 수 있는 것을 조금씩 자주</b> 먹는 게 먼저예요. 차갑고 냄새가 덜한 음식(과일, 크래커, 차가운 밥, 두유)이 잘 넘어가는 경우가 많아요.</p>
+</div></section>
+
+<style>
+#shop{background:var(--blush)}
+.shop{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 24px}
+.srow{display:flex;align-items:center;border-bottom:1px solid var(--line)}.srow .item{border:0;flex:1}.srow .go{flex:none;color:var(--ok);font-size:14px;text-decoration:none;padding:10px 4px}
+.rlist{margin-top:28px;display:grid;gap:8px}
+.rlist details{background:var(--card);border-radius:12px;padding:0 16px}
+.rlist summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-size:17px}
+.rlist .body{padding:0 0 16px}
+</style>
+<section id="shop"><div class="wrap">
+ <h2>장보기 & 레시피</h2>
+ <p class="lead">앞으로 7일 식단에 필요한 재료예요. 이름을 누르면 쿠팡 검색이 열려요. B마트는 앱에서 같은 이름으로 검색하면 돼요. 산 건 체크해 두세요.</p>
+ <div class="shop" id="shoplist"></div>
+ <div class="rlist" id="rlist"></div>
+</div></section>
+
+<style>
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
+.dl .card h3{display:flex;gap:8px;align-items:center}
+.dl .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.dl .ok-l li b,.dl .no-l li b{font-weight:500}
+.dl li{margin-bottom:8px}.dl li span{display:block;font-size:14px;color:var(--muted)}
+</style>
+<section id="deli"><div class="wrap">
+ <h2>배달 음식 & 군것질 가이드</h2>
+ <p class="lead">"먹어도 돼?"가 헷갈릴 때 보는 목록이에요. 핵심은 <b>완전히 익힌 것</b>, <b>날것과 덜 익힌 것은 피하기</b>예요.</p>
+ <div class="dl" id="dl"></div>
 </div></section>
 
 <style>
@@ -262,6 +309,40 @@ nav.links a:hover{background:var(--blush)}
 </div></section>
 
 <style>
+#qa{background:var(--blush)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips button{height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-size:15px}
+.qbox{display:grid;gap:10px}
+.qbox textarea{width:100%;min-height:96px;font-family:inherit;font-size:16px;line-height:1.5;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.qrow{display:flex;gap:8px;flex-wrap:wrap}
+.qrow button{height:46px;padding:0 18px;border-radius:23px;border:1px solid var(--ok);background:var(--ok);color:var(--on);font-size:15px}
+.qrow button.ghost{background:none;color:var(--ok)}
+#ans{margin-top:16px}
+.ans{background:var(--card);border-radius:14px;padding:16px 18px;margin-bottom:10px}
+.ans h3{font-size:20px;margin-bottom:6px}.ans ul{margin:0;padding-inline-start:20px}.ans li{margin-bottom:4px}
+.ans .red{margin-top:10px;border-inline-start:3px solid var(--ok);padding-inline-start:10px}
+.ans .red b{color:var(--ok)}
+.qlist{margin-top:24px;display:grid;gap:10px}
+.qi{background:var(--card);border-radius:12px;padding:12px 14px}
+.qi .m{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.qi .m button{border:0;background:none;color:var(--muted);font-size:13px;height:28px}
+.qi .q{white-space:pre-wrap;margin:4px 0}
+.qi textarea{width:100%;min-height:60px;font-family:inherit;font-size:16px;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+#copied{font-size:14px;color:var(--ok);align-self:center}
+</style>
+<section id="qa"><div class="wrap">
+ <h2>오늘 상태 & 질문</h2>
+ <p class="lead">오늘 컨디션이나 궁금한 증상을 적고 <b>안내 보기</b>를 누르면 흔한 증상별 안내와 병원에 연락해야 할 신호를 바로 보여 줘요. 더 자세히 알고 싶으면 <b>Claude에게 묻기</b>를 눌러 복사된 내용을 Claude 대화에 붙여넣으세요.</p>
+ <div class="chips" id="chips"></div>
+ <div class="qbox">
+  <textarea id="qtext" placeholder="예: 아침마다 속이 메스껍고 냄새만 맡아도 토할 것 같아요. 어떻게 하면 좋을까요?"></textarea>
+  <div class="qrow"><button id="qgo">안내 보기 · 기록</button><button class="ghost" id="qai">Claude에게 묻기</button><span id="copied"></span></div>
+ </div>
+ <div id="ans"></div>
+ <div class="qlist" id="qlist"></div>
+</div></section>
+
+<style>
 .bars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;align-items:end;height:140px}
 .bar{display:flex;flex-direction:column;justify-content:end;height:100%;gap:4px;text-align:center}
 .bar i{display:block;background:var(--ok);opacity:.75;border-radius:6px 6px 2px 2px;min-height:3px}
@@ -345,15 +426,197 @@ const DAILY=[
 ];
 const ITEMS=DAILY.flatMap(g=>g.items),NDAILY=ITEMS.length;
 
-const MEALS=[
- ['미역국 + 현미밥 + 계란말이(완숙)','소고기 불고기 덮밥 + 시금치나물','닭백숙 + 김치(덜 매운 것)','단호박찜'],
- ['완숙 계란 + 통밀 토스트 + 바나나','시금치 된장국 + 잡곡밥 + 두부조림','소고기 미역국 + 브로콜리 무침','크래커 + 플레인 요거트'],
- ['누룽지 + 계란찜','비빔밥(익힌 나물, 완숙 계란)','닭가슴살 채소볶음 + 밥','사과 + 견과류 한 줌'],
- ['오트밀 + 딸기','잔치국수(완숙 계란 고명)','고등어구이 + 콩나물무침 + 밥','고구마'],
- ['두유 + 통밀빵 + 살균 치즈','콩나물국밥','잘 익힌 수육 + 깨끗이 씻은 쌈채소','귤 2개'],
- ['감자수프 + 삶은 계란','김밥(익힌 재료만, 완숙 계란)','순두부탕(맵지 않게) + 애호박볶음','바나나 + 우유'],
- ['전복죽','소고기 무국 + 잡곡밥 + 시금치나물','대구 맑은탕 + 브로콜리','키위']
+// ===== 요리 (2인분 기준) =====
+// i: 재료, s: 만드는 법, b: 장보기 검색어, p: 임신 중 팁
+const DISH={
+ samgyeop:{n:'삼겹살 구이 + 된장찌개 + 버섯구이 + 쌈',t:'30분',
+  i:['삼겹살 400g','쌈채소(상추·깻잎) 한 봉','새송이버섯 2개, 마늘 10알','된장찌개: 애호박 1/3개, 두부 1/2모, 양파 1/4개, 된장 1.5큰술, 물 500ml','밥 2공기'],
+  s:['쌈채소는 흐르는 물에 3번 이상 씻어 물기를 빼요.','된장찌개: 물에 된장을 풀고 양파·애호박을 넣어 5분, 두부를 넣고 5분 더 끓여요.','팬을 충분히 달군 뒤 삼겹살을 올려요. 기름은 따로 안 둘러도 돼요.','고기는 겉만 말고 속까지 분홍빛이 없을 때까지 완전히 익혀요. 탄 부분은 잘라 내요.','고기 기름에 버섯과 마늘을 노릇하게 구워 같이 내요.'],
+  b:['삼겹살 구이용','모둠 쌈채소','새송이버섯','애호박','두부','된장'],
+  p:'파절이·청양고추처럼 매운 양념은 속쓰림이 있으면 줄여 주세요. 음료는 탄산 대신 보리차가 좋아요.'},
+ curry:{n:'카레라이스 (만들어 둔 것)',t:'10분',
+  i:['만들어 둔 카레','밥','곁들임: 오이·양배추 샐러드나 깍두기'],
+  s:['먹을 만큼만 냄비에 덜어 물을 2~3큰술 넣어요.','저어 가며 가운데까지 보글보글 끓어오를 때까지 데워요.','전자레인지면 중간에 한 번 섞고, 김이 충분히 날 때까지 데워요.','남은 건 바로 냉장 보관하고 2~3일 안에 먹어요.'],
+  b:[],p:'여러 번 데우지 말고 먹을 만큼만 덜어 데우는 게 안전해요.'},
+ miyeok:{n:'소고기 미역국 + 밥',t:'35분',
+  i:['자른 건미역 10g','국거리 소고기 150g','국간장 2큰술, 다진 마늘 1작은술, 참기름 1큰술','물 1L'],
+  s:['미역을 찬물에 20분 불려 헹군 뒤 물기를 짜요.','냄비에 참기름을 두르고 소고기를 볶다가 겉이 익으면 미역을 넣어 2분 더 볶아요.','물을 붓고 끓으면 국간장·마늘을 넣고 중약불에서 20분 끓여요.','간은 소금으로 맞춰요.'],
+  b:['자른 미역','국거리 소고기','국간장'],p:'한 번에 넉넉히 끓여 두면 아침에 데워 먹기 좋아요.'},
+ tomatopasta:{n:'소시지 토마토 파스타',t:'20분',
+  i:['스파게티면 200g','시판 토마토 파스타소스 1/2병','후랑크 소시지 4개','양파 1/2개, 냉동 브로콜리 한 줌','올리브유, 가루 치즈'],
+  s:['끓는 물에 소금 1큰술을 넣고 면을 8분 삶아요.','소시지는 어슷 썰고, 양파와 함께 올리브유에 볶아요.','소시지 속까지 뜨겁게 김이 날 때까지 충분히 볶아요.','소스를 붓고 2분 끓인 뒤 면과 브로콜리를 넣어 섞어요.','가루 치즈를 뿌려 내요.'],
+  b:['스파게티면','토마토 파스타소스','후랑크 소시지','냉동 브로콜리'],p:'소시지는 꼭 속까지 뜨겁게 익혀 주세요. 가공육이라 하루 한 번 정도가 좋아요.'},
+ baeksuk:{n:'닭백숙 + 닭죽',t:'60분',
+  i:['백숙용 닭 1마리(또는 닭다리 4개)','통마늘 10알, 대파 1대','물 2L, 소금·후추','남은 국물로 닭죽: 밥 1공기'],
+  s:['닭을 흐르는 물에 씻고 꽁지 쪽 기름을 떼요.','냄비에 닭·마늘·대파·물을 넣고 센불로 끓여요.','끓으면 중불로 줄여 45~50분 끓여요. 다리 살을 찔러 맑은 물이 나오면 다 익은 거예요.','소금·후추에 찍어 먹고, 남은 국물에 밥을 넣어 10분 끓이면 닭죽이 돼요.'],
+  b:['백숙용 닭','통마늘','대파'],p:'시판 "백숙 한방재료"는 한약재라 임신 중에는 넣지 않는 게 좋아요.'},
+ eggtoast:{n:'완숙 계란 토스트 + 바나나',t:'10분',
+  i:['통밀식빵 2장','계란 2개','버터 약간','바나나 1개'],
+  s:['식빵을 굽거나 팬에 버터를 녹여 노릇하게 구워요.','계란은 프라이나 스크램블로 하되 노른자까지 단단하게 익혀요.','식빵에 계란을 올리고 바나나를 곁들여요.'],
+  b:['통밀식빵','계란','바나나'],p:'반숙 노른자는 피하고 완전히 익혀서 드세요.'},
+ spinach:{n:'시금치 된장국 + 두부조림',t:'25분',
+  i:['시금치 1단, 두부 1모','된장 2큰술, 코인육수 1알, 물 800ml','두부조림 양념: 간장 2큰술, 물 4큰술, 설탕 0.5큰술, 다진 마늘'],
+  s:['시금치는 뿌리를 다듬고 깨끗이 씻어요.','물에 코인육수와 된장을 풀어 끓으면 시금치와 두부 반 모를 넣고 5분 끓여요.','남은 두부는 1cm로 썰어 기름 두른 팬에 앞뒤로 노릇하게 구워요.','양념을 붓고 국물이 자작해질 때까지 조려요.'],
+  b:['시금치','두부','된장','코인육수'],p:'시금치는 엽산이 많아요. 자주 드시면 좋아요.'},
+ beefrice:{n:'소고기 브로콜리 볶음밥',t:'15분',
+  i:['다진 소고기 150g','냉동 브로콜리 한 줌, 양파 1/2개','밥 2공기, 계란 2개','굴소스 1큰술, 식용유'],
+  s:['계란을 스크램블해서 완전히 익힌 뒤 덜어 둬요.','같은 팬에 소고기를 볶아 핏기가 없어지면 양파·브로콜리를 넣어요.','밥과 굴소스를 넣고 골고루 볶은 뒤 계란을 섞어요.'],
+  b:['다진 소고기','냉동 브로콜리','굴소스'],p:'소고기는 철분이 많아요.'},
+ nurungji:{n:'누룽지 + 계란찜',t:'15분',
+  i:['누룽지 1컵, 물 500ml','계란 3개, 물 150ml, 소금 약간'],
+  s:['물이 끓으면 누룽지를 넣고 10분 끓여요.','계란에 물과 소금을 넣고 잘 풀어요.','전자레인지용 그릇에 담아 랩을 씌우고 2분 돌린 뒤 한 번 젓고 1~2분 더 돌려요.','가운데까지 단단하게 익었는지 확인해요.'],
+  b:['누룽지','계란'],p:'입덧할 때 누룽지처럼 담백한 음식이 잘 넘어가는 경우가 많아요.'},
+ bibim:{n:'익힌 나물 비빔밥',t:'20분',
+  i:['시판 비빔밥 나물(익힌 것) 또는 콩나물·시금치·당근','다진 소고기 100g','계란 2개','밥 2공기, 참기름, 간장 또는 고추장 조금'],
+  s:['나물을 직접 하면 각각 끓는 물에 데쳐 소금·참기름으로 무쳐요.','소고기는 간장 1큰술에 볶아 완전히 익혀요.','계란은 노른자까지 익힌 프라이로 해요.','밥 위에 모두 올리고 참기름과 양념을 넣어 비벼요.'],
+  b:['비빔밥 나물','콩나물','다진 소고기'],p:'반숙 계란 대신 완숙 프라이로 올려 주세요.'},
+ chickenveg:{n:'닭가슴살 채소볶음 + 밥',t:'20분',
+  i:['닭가슴살 2쪽','파프리카 1개, 양파 1/2개, 애호박 1/3개','간장 1.5큰술, 올리고당 1큰술, 다진 마늘'],
+  s:['닭가슴살은 한입 크기로 썰어요.','기름 두른 팬에 닭을 볶아 속까지 하얗게 익혀요.','채소를 넣어 2~3분 볶고 양념을 넣어 섞어요.'],
+  b:['닭가슴살','파프리카','애호박'],p:'닭은 자른 단면에 분홍빛이 없어야 해요.'},
+ oat:{n:'오트밀 + 딸기',t:'5분',
+  i:['퀵오트밀 40g','우유 200ml','딸기 또는 바나나'],
+  s:['그릇에 오트밀과 우유를 넣고 전자레인지에 2분 돌려요.','한 번 저어 과일을 올려요.'],
+  b:['퀵오트밀','우유','딸기'],p:'과일은 흐르는 물에 잘 씻어 주세요.'},
+ janchi:{n:'잔치국수',t:'20분',
+  i:['소면 200g','코인육수 2알, 물 1L, 국간장 1큰술','애호박·당근 조금','계란 1개(지단)'],
+  s:['물에 코인육수를 넣고 끓여 국간장으로 간해요.','애호박·당근은 채 썰어 살짝 볶아요.','계란은 얇게 부쳐 완전히 익힌 뒤 채 썰어요.','소면을 3~4분 삶아 찬물에 헹구고, 그릇에 담아 육수와 고명을 올려요.'],
+  b:['소면','코인육수','애호박'],p:'면 요리가 먹고 싶을 때 가볍게 먹기 좋아요.'},
+ mackerel:{n:'고등어구이 + 콩나물무침 + 밥',t:'20분',
+  i:['순살 고등어 2쪽','콩나물 한 봉','소금, 참기름, 깨, 다진 마늘'],
+  s:['고등어는 키친타월로 물기를 닦아요.','기름 두른 팬에 껍질 쪽부터 중약불에서 4~5분, 뒤집어 4분 구워 속까지 익혀요.','콩나물은 끓는 물에 뚜껑 덮고 3분 데쳐 찬물에 헹궈요.','소금·마늘·참기름·깨로 무쳐요.'],
+  b:['순살 고등어','콩나물'],p:'고등어는 수은이 적은 생선이에요. 일주일에 1~2번 정도가 좋아요.'},
+ creampasta:{n:'버섯 크림 파스타',t:'20분',
+  i:['스파게티면 200g','양송이·느타리버섯 한 줌','소시지 또는 베이컨 조금','시판 크림 파스타소스 1/2병(또는 생크림 200ml + 우유 100ml)','마늘 3알'],
+  s:['면을 8분 삶아요.','마늘·소시지(또는 베이컨)를 볶아 속까지 뜨겁게 익혀요.','버섯을 넣고 숨이 죽을 때까지 볶아요.','크림소스를 붓고 끓어오르면 면을 넣어 섞어요.'],
+  b:['크림 파스타소스','양송이버섯','스파게티면'],p:'까르보나라처럼 날계란 노른자를 넣는 방식은 피해 주세요.'},
+ suyuk:{n:'돼지고기 수육 + 쌈',t:'60분',
+  i:['수육용 앞다리살 또는 삼겹살 600g','된장 1큰술, 양파 1개, 대파 1대, 통마늘, 통후추','쌈채소, 쌈장'],
+  s:['냄비에 고기가 잠길 만큼 물을 붓고 된장·양파·대파·마늘·후추를 넣어요.','센불로 끓인 뒤 중불에서 45~50분 삶아요.','젓가락으로 찔렀을 때 핏물이 안 나오면 다 익은 거예요.','한 김 식혀 얇게 썰고, 깨끗이 씻은 쌈채소와 먹어요.'],
+  b:['수육용 앞다리살','모둠 쌈채소','쌈장'],p:'기름기가 적어 삼겹살 구이보다 속이 편할 수 있어요.'},
+ gimbap:{n:'집김밥',t:'40분',
+  i:['김밥김 5장, 밥 2공기(참기름·소금)','김밥 햄, 단무지, 계란 3개','시금치 반 단, 당근 1/2개'],
+  s:['햄은 팬에 구워 완전히 데워요.','계란은 두껍게 부쳐 완전히 익힌 뒤 길게 썰어요.','시금치는 데쳐 소금·참기름, 당근은 채 썰어 볶아요.','김 위에 밥을 얇게 펴고 재료를 올려 말아요.'],
+  b:['김밥김','김밥 햄','김밥 단무지','시금치'],p:'싼 날 먹고, 실온에 2시간 넘게 두지 마세요.'},
+ sundubu:{n:'순두부찌개(안 맵게) + 애호박볶음',t:'25분',
+  i:['순두부 1봉, 다진 돼지고기 100g','애호박 1/2개, 양파 1/4개','국간장 1큰술, 고춧가루 0.5큰술(생략 가능), 계란 1개','애호박볶음: 애호박 1/2개, 소금, 다진 마늘'],
+  s:['뚝배기에 기름을 두르고 돼지고기를 볶아 익혀요.','물 300ml, 양파·애호박을 넣고 끓으면 순두부를 큼직하게 넣어요.','국간장으로 간하고 계란을 넣어 완전히 익을 때까지 끓여요.','애호박은 반달로 썰어 마늘·소금으로 2~3분 볶아요.'],
+  b:['순두부','다진 돼지고기','애호박'],p:'계란은 흰자·노른자가 모두 익을 때까지 끓여 주세요.'},
+ potatosoup:{n:'감자수프 + 삶은 계란',t:'25분',
+  i:['감자 2개, 양파 1/2개, 버터 1큰술','물 300ml, 우유 200ml, 소금','계란 2개'],
+  s:['감자·양파를 얇게 썰어 버터에 볶아요.','물을 붓고 감자가 푹 익을 때까지 15분 끓여요.','우유를 넣고 핸드블렌더로 갈아 소금으로 간해요.','계란은 끓는 물에 12분 삶아 완숙으로 해요.'],
+  b:['감자','우유','계란'],p:'바쁜 날은 시판 컵수프로 대신해도 괜찮아요.'},
+ jeonbok:{n:'전복죽',t:'40분',
+  i:['손질 전복 2마리','불린 쌀 1컵, 물 6컵','참기름 1큰술, 국간장'],
+  s:['전복을 얇게 썰어 참기름에 볶아 완전히 익혀요.','불린 쌀을 넣어 투명해질 때까지 볶아요.','물을 붓고 약불에서 30분 저어 가며 끓여요.','국간장이나 소금으로 간해요.'],
+  b:['손질 전복','전복죽'],p:'바쁘면 시판 전복죽을 냄비에 충분히 데워 드셔도 돼요.'},
+ bulgogi:{n:'소불고기 덮밥',t:'20분',
+  i:['불고기용 소고기 300g','양파 1/2개, 대파 조금','시판 불고기 양념 4큰술(또는 간장 3, 설탕 1.5, 마늘)','밥 2공기'],
+  s:['고기를 양념에 10분 재워요.','팬에 양파와 고기를 넣고 센불에서 볶아요.','고기에 붉은 기가 없을 때까지 완전히 익혀 밥 위에 올려요.'],
+  b:['불고기용 소고기','불고기 양념'],p:'소고기는 철분이 많아 임신 중에 좋아요.'},
+ soya:{n:'소시지 야채볶음 + 밥',t:'15분',
+  i:['비엔나 소시지 300g','양파 1/2개, 파프리카 1개, 양배추 조금','케첩 2큰술, 굴소스 0.5큰술, 올리고당 1큰술'],
+  s:['소시지에 칼집을 내 끓는 물에 1분 데쳐요.','채소를 볶다가 소시지를 넣고 속까지 뜨겁게 볶아요.','양념을 넣어 1분 더 볶아요.'],
+  b:['비엔나 소시지','파프리카','케첩'],p:'소시지는 김이 날 만큼 뜨겁게 익혀 주세요. 가공육이라 자주보다는 가끔이 좋아요.'},
+ soymilk:{n:'두유 + 통밀빵 + 치즈',t:'3분',
+  i:['무가당 두유 1팩','통밀빵','슬라이스 치즈(살균 제품)'],
+  s:['빵을 살짝 굽고 치즈를 올려요.','두유와 함께 먹어요.'],
+  b:['무가당 두유','통밀식빵','슬라이스 치즈'],p:'시판 치즈는 대부분 살균 제품이라 괜찮아요.'}
+};
+
+// 요일별 기본 식단 [아침, 오전 간식, 점심, 오후 간식, 저녁] (0=일요일). '@'로 시작하면 요리 id
+const ROT=[
+ ['@miyeok','귤 2개','@tomatopasta','구운 고구마','@baeksuk'],
+ ['@eggtoast','크래커 + 슬라이스 치즈','@spinach','그릭요거트 + 바나나','@beefrice'],
+ ['@nurungji','사과 + 땅콩버터','@bibim','완숙 삶은 계란 1개','@chickenveg'],
+ ['@oat','바나나우유','@janchi','군밤 또는 견과류 한 줌','@mackerel'],
+ ['@soymilk','블루베리 요거트','@creampasta','찐 옥수수','@suyuk'],
+ ['@potatosoup','키위 2개','@gimbap','단호박찜','@sundubu'],
+ ['@jeonbok','딸기','@bulgogi','데운 미니 소시지(속까지 뜨겁게)','@soya']
 ];
+// 날짜별로 정해 둔 식단 (기본 식단보다 우선)
+const SPECIAL={
+ '2026-12-21':{4:'@samgyeop'},
+ '2026-12-22':{2:'@curry'}
+};
+const SLOT=['아침','오전 간식','점심','오후 간식','저녁'];
+
+// ===== 배달·군것질 가이드 =====
+const DELI=[
+ {h:'배달로 먹어도 되는 것',c:'var(--ok)',l:[
+  ['파스타 (토마토·크림·알리오올리오)','까르보나라는 날계란 노른자를 쓰는 곳이면 피하기'],
+  ['피자','생햄(프로슈토·살라미)이 올라간 건 피하기'],
+  ['치킨','속까지 익은 것. 기름져서 속쓰림이 있으면 구운 치킨으로'],
+  ['짜장면·짬뽕·탕수육','짬뽕은 덜 맵게. 해산물은 완전히 익은 것'],
+  ['떡볶이·순대·튀김','순대에 딸려 오는 간은 빼기(비타민A가 많아요). 맵기는 순한 맛'],
+  ['돈까스·햄버거','패티가 속까지 익은 것'],
+  ['쌀국수','레어 소고기 토핑 대신 완전히 익힌 고기로'],
+  ['국밥·설렁탕·죽','입덧 심할 때 특히 좋아요'],
+  ['샤브샤브','고기·해산물을 완전히 익혀서'],
+  ['익힌 초밥','유부초밥, 계란초밥, 익힌 장어초밥은 괜찮아요'],
+  ['마라탕','가끔만. 맵기 0~1단계, 국물은 조금만(나트륨)']]},
+ {h:'피해야 하는 것',c:'#b5534f',l:[
+  ['회·생선 초밥·물회','날생선은 식중독·기생충 위험'],
+  ['육회·육사시미·레어 스테이크','덜 익은 고기'],
+  ['생굴·간장게장·양념게장','날 해산물'],
+  ['간 요리 (소간·닭간·순대 간)','비타민A가 매우 많아요'],
+  ['반숙 계란 토핑','라멘 반숙란, 에그 베네딕트 등'],
+  ['생햄 (프로슈토·하몽·살라미)','데우지 않은 냉장 가공육'],
+  ['살균 안 된 치즈·우유','브리·까망베르 등 수입 생치즈는 라벨 확인'],
+  ['티라미수 등 날계란 디저트','술이 들어간 디저트도 피하기'],
+  ['술, 에너지 음료','카페인과 알코올']]},
+ {h:'군것질로 좋은 것',c:'var(--gold)',l:[
+  ['과일','귤, 딸기, 키위, 바나나, 사과. 흐르는 물에 씻어서'],
+  ['요거트·우유·치즈','시판 살균 제품은 괜찮아요'],
+  ['크래커·통밀빵','입덧할 때 머리맡에 두기'],
+  ['고구마·감자·옥수수·단호박','배부르고 변비에도 좋아요'],
+  ['견과류 한 줌','하루 한 줌 정도'],
+  ['소시지·핫바','전자레인지나 팬에 김 날 만큼 뜨겁게 데워서'],
+  ['아이스크림·떡·과자','적당히. 단 것은 너무 자주만 아니면 괜찮아요'],
+  ['컵라면','가끔. 국물은 남기기(나트륨)'],
+  ['커피·초콜릿·녹차','카페인이 있어요. 커피는 하루 1~2잔 이내']]}
+];
+
+// ===== 증상별 안내 =====
+const FAQ=[
+ {k:['입덧','메스','토할','토해','토했','구역','울렁','구토'],t:'입덧',
+  a:['임신 6주쯤 시작해서 12~14주쯤 나아지는 경우가 많아요.','공복일 때 심해져요. 조금씩 자주 먹고, 일어나기 전 크래커를 먹으면 도움이 돼요.','차갑고 냄새가 덜한 음식이 잘 넘어가요. 물은 한 번에 많이보다 조금씩 자주 마셔요.','요리 냄새가 힘들면 남편이 요리하고 환기를 자주 해 주세요.'],
+  r:'물도 못 넘길 만큼 하루 넘게 토하거나, 소변을 거의 안 보거나, 체중이 빠지면 병원에 연락하세요.'},
+ {k:['피가','피 ','피나','혈','분비물','갈색','핑크','비침','비쳐'],t:'출혈·분비물',
+  a:['임신 초기에 소량의 갈색·분홍색 비침은 드물지 않아요.','양, 색, 시간을 기록해 두면 병원에서 판단하는 데 도움이 돼요.','비침이 있으면 무리하지 말고 쉬어요.'],
+  r:'패드를 적실 만큼 많거나, 선홍색 피가 계속되거나, 덩어리가 나오거나, 배가 많이 아프면 바로 병원에 연락하거나 응급실로 가세요. 아주 소량이어도 걱정되면 병원에 전화해 보세요.'},
+ {k:['배가','배 아','배아','복통','아랫배','당김','당겨','생리통','쥐어','콕콕'],t:'배 통증·당김',
+  a:['자궁이 커지면서 생리통처럼 가볍게 당기거나 콕콕 쑤시는 느낌은 흔해요.','눕거나 쉬면 나아지는 정도면 대부분 괜찮아요.','변비나 가스 때문에 아플 수도 있어요.'],
+  r:'통증이 심하거나, 한쪽 아랫배가 계속 아프거나, 출혈·어깨 통증·어지러움이 같이 오면 바로 응급실로 가세요(119).'},
+ {k:['두통','머리'],t:'두통',
+  a:['호르몬 변화, 수분 부족, 피로, 카페인을 줄인 것 때문에 흔해요.','물을 충분히 마시고, 쉬고, 끼니를 거르지 않아요.','진통제는 먼저 약사나 의사에게 확인한 뒤에 먹어요.'],
+  r:'갑자기 아주 심한 두통, 눈앞이 흐리거나 번쩍임, 열이 같이 있으면 병원에 연락하세요.'},
+ {k:['변비','화장실','배변','똥'],t:'변비',
+  a:['임신 호르몬 때문에 흔해요.','물을 자주 마시고, 고구마·키위·푸룬·채소를 챙겨요.','가볍게 걷기가 도움이 돼요.','변비약은 의사·약사와 상의하고 먹어요.'],r:''},
+ {k:['속쓰림','신물','소화','더부룩','체한'],t:'속쓰림·소화불량',
+  a:['조금씩 나눠 먹고, 먹고 바로 눕지 않아요.','맵고 기름진 음식, 탄산, 커피를 줄여 보세요.','잘 때 상체를 조금 높이면 편해요.'],r:''},
+ {k:['피곤','졸려','졸음','피로','무기력','잠이 쏟'],t:'피로·졸림',
+  a:['임신 초기에 아주 흔해요. 게으른 게 아니에요.','낮잠과 일찍 자기를 챙겨 주세요.','집안일을 더 맡아 주는 게 큰 도움이 돼요.'],r:''},
+ {k:['어지','핑','빈혈','쓰러'],t:'어지러움',
+  a:['혈압이 낮아지고 혈당이 떨어지면 생길 수 있어요.','앉았다 일어날 때 천천히, 공복을 피하고 물을 자주 마셔요.','어지러우면 바로 앉거나 누워요.'],
+  r:'실제로 쓰러졌거나, 숨이 차고 가슴이 두근거리거나, 출혈·복통이 같이 있으면 바로 병원에 가세요.'},
+ {k:['소변','오줌','방광','따가'],t:'소변',
+  a:['소변을 자주 보는 건 임신 초기에 흔해요.','물은 줄이지 말고, 잠들기 직전에만 조금 줄여요.'],
+  r:'소변 볼 때 따갑거나, 피가 섞이거나, 열이 나면 방광염일 수 있으니 병원에 가세요.'},
+ {k:['열이','열나','고열','미열','감기','기침','콧물','몸살','오한'],t:'열·감기',
+  a:['푹 쉬고 물을 많이 마셔요.','감기약은 임의로 먹지 말고 약사·의사에게 임신 중이라고 말하고 받아요.'],
+  r:'38도 이상 열이 나면 산부인과에 연락하세요.'},
+ {k:['잠','불면','못 자','새벽'],t:'잠',
+  a:['호르몬, 잦은 소변, 불안 때문에 잠이 잘 안 올 수 있어요.','낮잠은 짧게, 자기 전 휴대폰 줄이기, 따뜻한 우유가 도움이 될 수 있어요.','수면제는 의사와 상의 없이 먹지 않아요.'],r:''},
+ {k:['기분','우울','불안','눈물','짜증','걱정','예민'],t:'기분 변화·불안',
+  a:['호르몬 때문에 감정 기복은 흔해요.','해결책보다 먼저 들어 주고 공감해 주세요.','걱정되는 일은 같이 적어서 진료 때 물어보면 마음이 편해져요.'],
+  r:'2주 넘게 우울하거나, 일상생활이 힘들 정도면 병원이나 상담을 받아 보세요.'},
+ {k:['가슴','유방','젖'],t:'가슴 통증',
+  a:['임신 초기에 가슴이 붓고 아픈 건 흔해요.','와이어 없는 편한 속옷이 도움이 돼요.'],r:''},
+ {k:['음식','먹어도','먹고 싶','먹고싶','식욕','땡겨'],t:'먹는 것',
+  a:['먹고 싶은 건 날것·덜 익힌 것만 아니면 대부분 괜찮아요.','위의 "배달 음식 & 군것질 가이드"를 확인해 보세요.'],r:''}
+];
+const CHIPS=['입덧이 심해요','배가 당겨요','갈색 분비물이 비쳐요','머리가 아파요','변비가 있어요','속이 쓰려요','너무 피곤해요','어지러워요','기분이 처져요'];
 
 const TASKS=[
  ['card','국민행복카드 신청','임신·출산 진료비 100만 원 (임신 확인서 필요)'],
@@ -395,7 +658,7 @@ const WEEK={
 };
 
 const today=key(new Date());
-const S={lmp:null,view:today,checks:new Set(),notes:{},tasks:new Set(),custom:[],memo:'',mealDay:null};
+const S={lmp:null,view:today,checks:new Set(),notes:{},tasks:new Set(),custom:[],memo:'',mealDate:today,mealOv:{},recipe:null,editing:null,shop:new Set(),qa:[],me:''};
 const ga=d=>dn(d)-dn(S.lmp);
 
 function renderTop(){
@@ -431,11 +694,59 @@ function renderChecks(){
  const m=$('memo');if(document.activeElement!==m)m.value=S.notes[v]||'';
 }
 
+// ===== 식단 =====
+const week=()=>[...Array(7)].map((_,i)=>add(today,i));
+function mealsFor(d){
+ const base=ROT[parse(d).getDay()].slice(),sp=SPECIAL[d]||{},ov=S.mealOv[d]||{};
+ return base.map((v,i)=>ov[i]!=null&&ov[i]!==''?{v:ov[i],mine:true}:{v:sp[i]??v,mine:false});
+}
+const label=v=>v.startsWith('@')?(DISH[v.slice(1)]?.n||v):v;
+const cpg=q=>`https://www.coupang.com/np/search?q=${encodeURIComponent(q)}`;
+function recipeHTML(id){
+ const r=DISH[id];if(!r)return'';
+ return `<h3>${r.n}</h3><div class="meta">2인분 · 약 ${r.t}</div>
+ <div class="rgrid"><div><h4>재료</h4><ul>${r.i.map(x=>`<li>${x}</li>`).join('')}</ul>
+ ${r.b.length?`<h4 style="margin-top:12px">장보기 (쿠팡 검색 · B마트는 앱에서 같은 이름으로)</h4><div class="buy">${r.b.map(q=>`<a href="${cpg(q)}" target="_blank" rel="noopener">${q} ↗</a>`).join('')}</div>`:''}</div>
+ <div><h4>만드는 법</h4><ol>${r.s.map(x=>`<li>${x}</li>`).join('')}</ol></div></div>
+ ${r.p?`<div class="ptip">${r.p}</div>`:''}`;
+}
 function renderMeals(){
- const di=S.mealDay??parse(today).getDay();
- $('days').innerHTML=WD.map((d,i)=>`<button aria-pressed="${i===di}" data-m="${i}">${d}</button>`).join('');
- const L=['아침','점심','저녁','간식'];
- $('meals').innerHTML=MEALS[di].map((x,i)=>`<div class="meal"><b>${L[i]}</b><span>${x}</span></div>`).join('');
+ const md=S.mealDate;
+ $('days').innerHTML=week().map(d=>{const x=parse(d);return `<button aria-pressed="${d===md}" data-md="${d}">${WD[x.getDay()]}<small>${d===today?'오늘':x.getDate()+'일'}</small></button>`}).join('');
+ $('meals').innerHTML=mealsFor(md).map((m,i)=>{
+  const snack=i===1||i===3,id=m.v.startsWith('@')?m.v.slice(1):null,ed=S.editing===i;
+  return `<div class="meal ${snack?'snack':''}"><div class="h"><span>${SLOT[i]}</span><button data-ed="${i}" aria-label="${SLOT[i]} 바꾸기">✎</button></div>
+  ${ed?`<input id="edin" value="${esc(m.mine?m.v:'')}" placeholder="${esc(label(m.v))}" enterkeyhint="done"><span style="font-size:12px;color:var(--muted)">비우고 저장하면 원래 메뉴로 돌아가요</span><button class="r" data-sv="${i}">저장</button>`
+  :`<span class="n">${esc(label(m.v))}</span>${m.mine?'<span class="mine">직접 바꾼 메뉴</span>':''}${id&&DISH[id]?`<button class="r" data-rc="${id}">레시피</button>`:''}`}</div>`}).join('');
+ const rc=$('recipe');
+ if(S.recipe&&DISH[S.recipe]){rc.hidden=false;rc.innerHTML=recipeHTML(S.recipe)}else{rc.hidden=true;rc.innerHTML=''}
+}
+function renderShop(){
+ const ids=new Set();week().forEach(d=>mealsFor(d).forEach(m=>{if(m.v.startsWith('@'))ids.add(m.v.slice(1))}));
+ const items=[...new Set([...ids].flatMap(id=>DISH[id]?.b||[]))];
+ $('shoplist').innerHTML=items.map(q=>`<div class="srow"><button class="item" role="checkbox" aria-checked="${S.shop.has(q)}" data-sp="${esc(q)}"><span class="box"></span><span class="lbl">${esc(q)}</span></button><a class="go" href="${cpg(q)}" target="_blank" rel="noopener">쿠팡 ↗</a></div>`).join('')||'<p class="lead">이번 주 식단에 필요한 재료가 없어요.</p>';
+ $('rlist').innerHTML='<h3 style="font-size:22px;margin:0 0 4px">전체 레시피</h3>'+Object.keys(DISH).map(id=>`<details data-rd="${id}"><summary>${DISH[id].n}</summary><div class="body recipe" style="margin:0;padding:0;background:none">${recipeHTML(id)}</div></details>`).join('');
+}
+function renderDeli(){
+ $('dl').innerHTML=DELI.map(g=>`<div class="card"><h3><span class="dot" style="background:${g.c}"></span>${g.h}</h3><ul>${g.l.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul></div>`).join('');
+}
+
+// ===== 상태 Q&A =====
+function guide(q){
+ const hits=FAQ.filter(f=>f.k.some(k=>q.includes(k)));
+ const list=hits.length?hits:[{t:'일반 안내',a:['적어 주신 내용과 딱 맞는 안내를 찾지 못했어요.','아래 "Claude에게 묻기"로 자세히 물어보거나, 걱정되면 병원에 전화해 보세요.'],r:''}];
+ return list.map(f=>`<div class="ans"><h3>${f.t}</h3><ul>${f.a.map(x=>`<li>${x}</li>`).join('')}</ul>${f.r?`<div class="red"><b>병원에 연락할 때</b> ${f.r}</div>`:''}</div>`).join('')+'<p class="tip" style="margin-top:4px">일반적인 안내예요. 걱정되면 언제든 병원에 전화하세요. 위급하면 119.</p>';
+}
+function ctx(q){
+ const g=S.lmp?ga(today):null;
+ return `임신 ${g!=null?Math.floor(g/7)+'주 '+(g%7)+'일':'(주수 미설정)'}인 아내의 상태예요. 남편이 기록했어요.\n${q}\n\n어떤 현상인지, 집에서 어떻게 하면 좋은지, 병원에 연락해야 하는 경우는 언제인지 알려 주세요.`;
+}
+function renderQA(){
+ if($('qlist').contains(document.activeElement))return;
+ $('chips').innerHTML=CHIPS.map(c=>`<button data-ch="${c}">${c}</button>`).join('');
+ const el=$('qlist');
+ if(!S.qa.length){el.innerHTML='';return}
+ el.innerHTML='<h3 style="font-size:22px;margin:0">지난 기록</h3>'+S.qa.slice(0,30).map(x=>`<div class="qi"><div class="m"><span>${esc(fmt(x.d||today))} · ${esc(x.by||'')}</span><span><button data-qv="${esc(x.id)}">안내 다시 보기</button><button data-qx="${esc(x.id)}">삭제</button></span></div><div class="q">${esc(x.q)}</div><textarea data-qa="${esc(x.id)}" placeholder="병원·Claude에게 들은 답을 적어 두세요">${esc(x.a||'')}</textarea></div>`).join('');
 }
 
 function renderTasks(){
@@ -465,7 +776,7 @@ function renderLog(){
 }
 
 function renderMemo(){const m=$('pmemo');if(document.activeElement!==m)m.value=S.memo}
-function all(){renderTop();renderChecks();renderMeals();renderTasks();renderPlan();renderLog();renderMemo();if(S.lmp)$('lmp').value=S.lmp}
+function all(){renderTop();renderChecks();renderMeals();renderShop();renderDeli();renderTasks();renderPlan();renderLog();renderMemo();renderQA();if(S.lmp)$('lmp').value=S.lmp}
 all();
 
 // ===== Firebase =====
@@ -486,7 +797,26 @@ $('tasks').addEventListener('click',e=>{
  const x=e.target.closest('[data-x]');if(x){S.custom=S.custom.filter(c=>c.id!==x.dataset.x);del('custom/'+x.dataset.x);renderTasks()}
 });
 $('addf').addEventListener('submit',e=>{e.preventDefault();const t=$('addt').value.trim();if(!t||!db)return;$('addt').value='';addDoc(collection(db,'custom'),{t,done:false,at:serverTimestamp()}).catch(fail)});
-$('days').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;S.mealDay=+b.dataset.m;renderMeals()});
+$('days').addEventListener('click',e=>{const b=e.target.closest('[data-md]');if(!b)return;S.mealDate=b.dataset.md;S.editing=null;S.recipe=null;renderMeals()});
+function saveMeal(i){const v=($('edin')?.value||'').trim(),d=S.mealDate,o={...(S.mealOv[d]||{})};if(v)o[i]=v;else delete o[i];S.mealOv[d]=o;S.editing=null;save('meals/'+d,{d,o});renderMeals();renderShop()}
+$('meals').addEventListener('click',e=>{
+ const ed=e.target.closest('[data-ed]');if(ed){S.editing=S.editing===+ed.dataset.ed?null:+ed.dataset.ed;renderMeals();$('edin')?.focus();return}
+ const sv=e.target.closest('[data-sv]');if(sv){saveMeal(+sv.dataset.sv);return}
+ const rc=e.target.closest('[data-rc]');if(rc){S.recipe=S.recipe===rc.dataset.rc?null:rc.dataset.rc;renderMeals();if(S.recipe)$('recipe').scrollIntoView({behavior:'smooth',block:'nearest'})}
+});
+$('meals').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='edin'){e.preventDefault();saveMeal(S.editing)}});
+$('shoplist').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b)return;const q=b.dataset.sp;if(S.shop.has(q)){S.shop.delete(q);del('shop/'+q)}else{S.shop.add(q);save('shop/'+q,{done:true})}renderShop()});
+// Q&A
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(!b)return;const t=$('qtext');t.value=(t.value?t.value+' ':'')+b.dataset.ch;t.focus()});
+$('qgo').onclick=()=>{const q=$('qtext').value.trim();if(!q)return;$('ans').innerHTML=guide(q);if(db)addDoc(collection(db,'qa'),{d:today,q,a:'',by:S.me,at:serverTimestamp()}).catch(fail);$('qtext').value=''};
+$('qai').onclick=async()=>{const q=$('qtext').value.trim();if(!q){$('copied').textContent='먼저 질문을 적어 주세요';return}
+ try{await navigator.clipboard.writeText(ctx(q));$('copied').textContent='복사했어요. Claude 대화창에 붙여넣으세요.'}catch(_){$('copied').textContent='복사가 안 됐어요. 글을 직접 복사해 주세요.'}
+ window.open('https://claude.ai/new','_blank','noopener')};
+let qt;
+$('qlist').addEventListener('click',e=>{const v=e.target.closest('[data-qv]');if(v){const x=S.qa.find(y=>y.id===v.dataset.qv);if(x){$('ans').innerHTML=guide(x.q);$('ans').scrollIntoView({behavior:'smooth',block:'nearest'})}return}
+ const x=e.target.closest('[data-qx]');if(x){S.qa=S.qa.filter(y=>y.id!==x.dataset.qx);del('qa/'+x.dataset.qx);renderQA()}});
+$('qlist').addEventListener('input',e=>{const id=e.target.dataset.qa;if(!id)return;const it=S.qa.find(y=>y.id===id);if(it)it.a=e.target.value;clearTimeout(qt);qt=setTimeout(()=>{if(db&&it)setDoc(doc(db,'qa',id),{d:it.d,q:it.q,a:it.a,by:it.by||'',at:it.at||null}).catch(fail)},800)});
+$('qlist').addEventListener('focusout',()=>setTimeout(()=>{if(!$('qlist').contains(document.activeElement))renderQA()},0));
 $('bars').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;S.view=b.dataset.d;renderChecks();renderLog();$('today').scrollIntoView({behavior:'smooth'})});
 $('prev').onclick=()=>{S.view=add(S.view,-1);renderChecks();renderLog()};
 $('next').onclick=()=>{if(S.view<today){S.view=add(S.view,1);renderChecks();renderLog()}};
@@ -507,7 +837,10 @@ function listen(){
   onSnapshot(query(collection(db,'notes'),where('d','>=',since)),q=>{q.docs.forEach(x=>{const o=x.data();S.notes[o.d]=o.t||''});renderChecks();renderLog()},fail),
   onSnapshot(collection(db,'tasks'),q=>{S.tasks=new Set(q.docs.map(x=>x.id));renderTasks()},fail),
   onSnapshot(collection(db,'custom'),q=>{S.custom=q.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(a.at?.seconds||9e9)-(b.at?.seconds||9e9));renderTasks()},fail),
-  onSnapshot(doc(db,'memo','main'),s=>{S.memo=s.exists()?(s.data().t||''):'';renderMemo()},fail)
+  onSnapshot(doc(db,'memo','main'),s=>{S.memo=s.exists()?(s.data().t||''):'';renderMemo()},fail),
+  onSnapshot(query(collection(db,'meals'),where('d','>=',add(today,-1))),q=>{S.mealOv={};q.docs.forEach(x=>{const o=x.data();S.mealOv[o.d]=o.o||{}});if(S.editing==null)renderMeals();renderShop()},fail),
+  onSnapshot(collection(db,'shop'),q=>{S.shop=new Set(q.docs.map(x=>x.id));renderShop()},fail),
+  onSnapshot(collection(db,'qa'),q=>{S.qa=q.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(b.at?.seconds||9e9)-(a.at?.seconds||9e9));renderQA()},fail)
  );
 }
 
@@ -529,7 +862,7 @@ if(!configured){
  $('logout').onclick=()=>signOut(auth);
  onAuthStateChanged(auth,u=>{
   unsubs.forEach(f=>f());unsubs=[];
-  if(u){db=fsdb;document.body.className='in';sync('불러오는 중…');listen()}
+  if(u){S.me=u.displayName||(u.email||'').split('@')[0];db=fsdb;document.body.className='in';sync('불러오는 중…');listen()}
   else{db=null;document.body.className='out'}
  });
 }
