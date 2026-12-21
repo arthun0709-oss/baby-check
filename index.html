@@ -113,7 +113,7 @@ nav.links a:hover{background:var(--blush)}
 </header>
 
 <nav class="links"><div class="wrap">
- <a href="#meal">식단</a><a href="#cal">식사 달력</a><a href="#shop">장보기</a><a href="#deli">배달·간식</a><a href="#qa">상태 Q&A</a><a href="#todo">한 번 할 일</a><a href="#plan">진료 일정</a><a href="#know">알아야 할 것</a><a href="#log">기록</a><a href="#set">설정</a>
+ <a href="#meal">식단</a><a href="#cal">식사 달력</a><a href="#shop">장보기</a><a href="#deli">피할 음식·배달</a><a href="#qa">상태 Q&A</a><a href="#todo">한 번 할 일</a><a href="#plan">진료 일정</a><a href="#know">알아야 할 것</a><a href="#log">기록</a><a href="#set">설정</a>
 </div></nav>
 
 <style>
@@ -200,14 +200,25 @@ nav.links a:hover{background:var(--blush)}
 </div></section>
 
 <style>
-.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
+.dl{display:block}
+.never{background:var(--card);border:2px solid #b5534f;border-radius:16px;padding:20px 22px}
+.never h3{font-size:24px;color:#b5534f;margin-bottom:12px}
+.never ul{columns:2 300px;column-gap:28px;margin:0;padding-inline-start:20px}.never li{break-inside:avoid}
+.dh{font-size:24px;margin:32px 0 12px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.dc{background:var(--card);border-radius:14px;padding:16px 18px}
+.dc h4{font-family:"Gowun Dodum",sans-serif;font-weight:400;font-size:21px;margin:0 0 8px}
+.dc p{margin:0 0 8px;font-size:15px}
+.tg{display:inline-block;font-size:12px;border-radius:10px;padding:1px 8px;margin-inline-end:6px;vertical-align:1px}
+.tg.ok{background:var(--ok);color:var(--on)}.tg.no{background:#b5534f;color:#fff}
+.dc .dt{color:var(--muted);font-size:14px;margin:0;border-top:1px solid var(--line);padding-top:8px}
 .dl .card h3{display:flex;gap:8px;align-items:center}
 .dl .dot{width:12px;height:12px;border-radius:50%;flex:none}
 .dl .ok-l li b,.dl .no-l li b{font-weight:500}
 .dl li{margin-bottom:8px}.dl li span{display:block;font-size:14px;color:var(--muted)}
 </style>
 <section id="deli"><div class="wrap">
- <h2>배달 음식 & 군것질 가이드</h2>
+ <h2>피해야 할 음식 & 배달 가이드</h2>
  <p class="lead">"먹어도 돼?"가 헷갈릴 때 보는 목록이에요. 핵심은 <b>완전히 익힌 것</b>, <b>날것과 덜 익힌 것은 피하기</b>예요.</p>
  <div class="dl" id="dl"></div>
 </div></section>
@@ -638,39 +649,47 @@ const SPECIAL={
 const SLOT=['wake','brunch','snack','dinner'];
 
 // ===== 배달·군것질 가이드 =====
-const DELI=[
- {h:'배달로 먹어도 되는 것',c:'var(--ok)',l:[
-  ['파스타 (토마토·크림·알리오올리오)','까르보나라는 날계란 노른자를 쓰는 곳이면 피하기'],
-  ['피자','생햄(프로슈토·살라미)이 올라간 건 피하기'],
-  ['치킨','속까지 익은 것. 기름져서 속쓰림이 있으면 구운 치킨으로'],
-  ['짜장면·짬뽕·탕수육','짬뽕은 덜 맵게. 해산물은 완전히 익은 것'],
-  ['떡볶이·순대·튀김','순대에 딸려 오는 간은 빼기(비타민A가 많아요). 맵기는 순한 맛'],
-  ['돈까스·햄버거','패티가 속까지 익은 것'],
-  ['쌀국수','레어 소고기 토핑 대신 완전히 익힌 고기로'],
-  ['국밥·설렁탕·죽','입덧 심할 때 특히 좋아요'],
-  ['샤브샤브','고기·해산물을 완전히 익혀서'],
-  ['익힌 초밥','유부초밥, 계란초밥, 익힌 장어초밥은 괜찮아요'],
-  ['마라탕','가끔만. 맵기 0~1단계, 국물은 조금만(나트륨)']]},
- {h:'피해야 하는 것',c:'#b5534f',l:[
-  ['회·생선 초밥·물회','날생선은 식중독·기생충 위험'],
-  ['육회·육사시미·레어 스테이크','덜 익은 고기'],
-  ['생굴·간장게장·양념게장','날 해산물'],
-  ['간 요리 (소간·닭간·순대 간)','비타민A가 매우 많아요'],
-  ['반숙 계란 토핑','라멘 반숙란, 에그 베네딕트 등'],
-  ['생햄 (프로슈토·하몽·살라미)','데우지 않은 냉장 가공육'],
-  ['살균 안 된 치즈·우유','브리·까망베르 등 수입 생치즈는 라벨 확인'],
-  ['티라미수 등 날계란 디저트','술이 들어간 디저트도 피하기'],
-  ['술, 에너지 음료','카페인과 알코올']]},
- {h:'군것질로 좋은 것',c:'var(--gold)',l:[
-  ['과일','귤, 딸기, 키위, 바나나, 사과. 흐르는 물에 씻어서'],
-  ['요거트·우유·치즈','시판 살균 제품은 괜찮아요'],
-  ['크래커·통밀빵','입덧할 때 머리맡에 두기'],
-  ['고구마·감자·옥수수·단호박','배부르고 변비에도 좋아요'],
-  ['견과류 한 줌','하루 한 줌 정도'],
-  ['소시지·핫바','전자레인지나 팬에 김 날 만큼 뜨겁게 데워서'],
-  ['아이스크림·떡·과자','적당히. 단 것은 너무 자주만 아니면 괜찮아요'],
-  ['컵라면','가끔. 국물은 남기기(나트륨)'],
-  ['커피·초콜릿·녹차','카페인이 있어요. 커피는 하루 1~2잔 이내']]}
+// 절대 피해야 하는 음식
+const NEVER=[
+ ['술','맥주·와인·막걸리 모두. 요리에 넣은 술도 끓여 날리지 않았으면 피하기'],
+ ['날생선','회, 생선 초밥, 물회, 연어덮밥(생연어), 훈제 연어'],
+ ['날고기·덜 익은 고기','육회, 육사시미, 레어·미디엄 스테이크, 덜 익은 패티'],
+ ['날 해산물','생굴(보쌈김치 속 굴 포함), 간장게장·양념게장, 날새우'],
+ ['날계란·반숙 계란','반숙란, 수란, 까르보나라(날 노른자), 티라미수, 수제 마요네즈'],
+ ['간과 간 들어간 음식','소간, 닭간, 순대에 딸린 간, 간 소시지. 비타민A가 아주 많아요'],
+ ['대구 간유 영양제','오메가3를 살 때 "간유(cod liver oil)"는 피하기'],
+ ['생햄·차가운 가공육','프로슈토, 하몽, 살라미를 그냥 먹기. 소시지·햄은 김 날 만큼 데우면 괜찮아요'],
+ ['살균 안 된 치즈·우유','브리·까망베르 같은 수입 생치즈는 라벨에서 "살균" 확인'],
+ ['수은 많은 큰 생선','황새치, 상어, 대형 참치회·참치 뱃살'],
+ ['생 새싹채소','무순·숙주를 날로. 익혀 먹으면 괜찮아요'],
+ ['한약·한방 재료·건강즙','백숙용 한방 재료, 각종 즙·환은 의사와 상의 없이 먹지 않기'],
+ ['에너지 음료','카페인이 많아요. 커피는 하루 1~2잔 이내로']
+];
+// 배달 메뉴 종류별 가이드: [종류, 먹어도 되는 것, 조심할 것, 주문 팁]
+const DELIVERY=[
+ ['치킨','후라이드, 오븐구이, 간장치킨, 순살','양념·매운 치킨(속쓰림), 뼈 근처가 분홍빛이면 먹지 않기','기름져서 속이 안 좋으면 구운 치킨. 콜라 대신 물이나 보리차'],
+ ['피자','치즈, 불고기, 포테이토, 페퍼로니(구워 나온 것)','차가운 생햄(프로슈토)을 구운 뒤 올린 피자','식은 피자는 전자레인지로 김 날 때까지 데워 먹기'],
+ ['중식','짜장면, 볶음밥, 탕수육, 깐풍기, 짬뽕(덜 맵게)','아주 매운 짬뽕, 마라 요리','짬뽕은 맵기 낮게, 국물은 조금만'],
+ ['분식','떡볶이(순한 맛), 순대, 튀김, 김밥, 라볶이','순대에 딸린 간, 만든 지 오래된 김밥','순대 주문할 때 "간 빼고"'],
+ ['족발·보쌈','족발, 보쌈 고기, 막국수','보쌈김치 속 생굴','"굴 빼고"로 주문하거나 굴은 골라내기'],
+ ['한식','찜닭, 제육볶음, 김치찌개, 된장찌개, 국밥, 설렁탕, 갈비탕','육회비빔밥, 게장 정식, 생굴 들어간 반찬','국물은 짜니 다 마시지 않기'],
+ ['일식','돈까스, 우동, 규동, 가츠동, 익힌 초밥(계란·유부·장어)','생선 초밥, 회덮밥, 연어덮밥, 반숙란 올린 라멘','라멘은 "계란 완숙" 또는 빼고'],
+ ['햄버거','패티가 속까지 익은 햄버거, 감자튀김','수제버거 미디엄 굽기','수제버거는 "웰던"으로'],
+ ['양식·파스타','토마토·크림·로제 파스타, 리조또, 스테이크(웰던)','까르보나라(날 노른자), 레어 스테이크','까르보나라는 크림소스 방식인지 물어보기'],
+ ['아시안','쌀국수(익힌 고기), 팟타이, 볶음밥, 커리','레어 소고기 쌀국수, 생채소 많은 월남쌈','쌀국수는 "고기 익혀서"'],
+ ['마라탕·훠궈','완전히 익힌 재료','매운 단계, 많은 국물(나트륨)','맵기 0~1단계, 고기·해산물은 충분히 익히기'],
+ ['야식','곱창·막창(완전히 익힌 것), 닭강정, 떡볶이','회, 육회, 아주 매운 닭발','늦은 시간엔 양을 적게'],
+ ['카페·디저트','케이크, 빵, 아이스크림, 디카페인 음료, 과일 주스','티라미수, 커피 여러 잔, 술 들어간 디저트','커피는 하루 1~2잔, 버블티도 카페인 있음']
+];
+const SNACKS=[
+ ['과일','귤, 딸기, 키위, 바나나, 사과. 흐르는 물에 씻어서'],
+ ['요거트·우유·치즈','시판 살균 제품은 괜찮아요'],
+ ['크래커·통밀빵','입덧할 때 머리맡에 두기'],
+ ['고구마·감자·옥수수·단호박','배부르고 변비에도 좋아요'],
+ ['견과류 한 줌','하루 한 줌 정도'],
+ ['소시지·핫바','전자레인지나 팬에 김 날 만큼 뜨겁게 데워서'],
+ ['아이스크림·떡·과자','적당히. 너무 자주만 아니면 괜찮아요'],
+ ['컵라면','가끔. 국물은 남기기(나트륨)']
 ];
 
 // ===== 증상별 안내 =====
@@ -826,7 +845,11 @@ function renderShop(){
  $('rlist').innerHTML='<h3 style="font-size:22px;margin:0 0 4px">전체 레시피</h3>'+Object.keys(DISH).map(id=>`<details data-rd="${id}"><summary>${DISH[id].n}</summary><div class="body recipe" style="margin:0;padding:0;background:none">${recipeHTML(id)}</div></details>`).join('');
 }
 function renderDeli(){
- $('dl').innerHTML=DELI.map(g=>`<div class="card"><h3><span class="dot" style="background:${g.c}"></span>${g.h}</h3><ul>${g.l.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul></div>`).join('');
+ $('dl').innerHTML=`<div class="never"><h3>절대 피해야 하는 음식</h3><ul>${NEVER.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul></div>
+ <h3 class="dh">배달 메뉴별로 보기</h3>
+ <div class="dgrid">${DELIVERY.map(([n,ok,no,tip])=>`<div class="dc"><h4>${n}</h4><p><span class="tg ok">먹어도 OK</span>${ok}</p><p><span class="tg no">조심</span>${no}</p><p class="dt">${tip}</p></div>`).join('')}</div>
+ <h3 class="dh">군것질로 좋은 것</h3>
+ <div class="card"><ul>${SNACKS.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul></div>`;
 }
 
 
