@@ -441,7 +441,7 @@ const DAILY=[
   ['m5','밤 간식 (배고프면)','우유·요거트·바나나·크래커처럼 가볍게','night',1],
   ['w','물 충분히 마시기','하루 8잔 정도, 조금씩 자주'],
   ['r','충분히 쉬기·낮잠',''],
-  ['z','휴대폰 내려놓고 잘 준비','자기 1시간 전부터 화면 밝기 낮추기','prep',1],
+  ['z','휴대폰 내려놓고 눕기','불 끄고 화면 보지 않기','prep',1],
   ['zz','잠자리에 들기','7~9시간 자기. 매일 비슷한 시간에','sleep']]},
  {g:'나(남편)',items:[
   ['h1','영양제 먹었는지 확인하기','아점 후·저녁 후'],
@@ -451,7 +451,7 @@ const DAILY=[
   ['h5','술·담배 없는 환경 지키기','간접흡연, 옷에 밴 냄새 포함']]}
 ];
 const ITEMS=DAILY.flatMap(g=>g.items).filter(x=>!x[4]),NDAILY=ITEMS.length;
-const TDEF={wake:'09:30',brunch:'11:30',snack:'15:30',dinner:'19:00',night:'22:30',prep:'00:00',sleep:'01:00'};
+const TDEF={wake:'10:00',brunch:'12:00',snack:'16:00',dinner:'19:30',night:'23:00',prep:'01:00',sleep:'01:30'};
 const TNAME={wake:'일어나서',brunch:'아점',snack:'오후 간식',dinner:'저녁',night:'밤 간식',prep:'잘 준비',sleep:'취침'};
 
 // ===== 요리 (2인분 기준) =====
