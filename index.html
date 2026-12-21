@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>임신 일일 체크</title>
+<meta name="theme-color" content="#e9dfdd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2a2325" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="임신 체크">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ed,#1b1819);--card:light-dark(#fbf9f6,#242021);--ink:light-dark(#3b3538,#dcd3d4);--muted:light-dark(#776c70,#a3979a);--band:light-dark(#e9dfdd,#2a2325);--blush:light-dark(#ece5e1,#211d1e);--line:light-dark(#ddd2cf,#3a3234);--gold:light-dark(#c39a5c,#c9a46a);--ok:light-dark(#a46f7b,#c48f9b);--on:light-dark(#fbf9f6,#1b1819)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;-webkit-text-size-adjust:100%}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}b{font-weight:500}
+h1,h2,h3{font-family:"Gowun Dodum","Noto Sans KR",sans-serif;font-weight:400;line-height:1.15;margin:0}
+h2{font-size:clamp(26px,4vw,36px);margin-bottom:6px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+section{padding:44px 0}.lead{color:var(--muted);margin:0 0 22px}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.scroll{overflow-x:auto}html{scroll-padding-top:64px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="out">
+<style>
+#gate{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--band)}
+#gate .g{max-width:380px;width:100%;background:var(--card);border-radius:20px;padding:28px;text-align:center}
+#gate h1{font-size:30px;margin-bottom:8px}#gate p{color:var(--muted);margin:0 0 20px;font-size:15px}
+.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;height:50px;border-radius:25px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+#gmsg{margin-top:14px;font-size:14px;color:var(--ok);min-height:20px}
+body.out #app{display:none}body.in #gate{display:none}
+.out-btn{background:none;border:1px solid var(--line);border-radius:18px;height:36px;padding:0 12px;font-size:13px;color:var(--muted)}
+</style>
+<div id="gate"><div class="g">
+ <h1>임신 일일 체크</h1>
+ <p id="gtxt">등록된 구글 계정으로만 들어올 수 있어요.</p>
+ <button class="gbtn" id="login"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.9-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6C6.6 42.6 14.6 48 24 48z"/></svg>구글로 로그인</button>
+ <div id="gmsg"></div>
+</div></div>
+<div id="app">
+
+<style>
+.hero{background:var(--band);color:var(--ink);padding:24px 0 32px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-areas:"s t" "w t";gap:20px 32px;align-items:start}
+.stat{grid-area:s}#weekbox{grid-area:w}#today{grid-area:t}
+.ring .tr{stroke:var(--line)}.ring .pg{stroke:var(--ok)}.ring .tk{stroke:var(--muted)}.ring .dot{fill:var(--card);stroke:var(--ok);stroke-width:3}.ring text{fill:var(--ink)}.ring .sm{fill:var(--muted)}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;margin-bottom:18px}
+.top h1{font-size:clamp(30px,5vw,46px)}.sync{font-size:13px;color:var(--muted)}
+.ringbox{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:20px;align-items:center}
+.ring{width:100%;height:auto}.big{font-family:"Gowun Dodum";font-size:clamp(40px,7vw,60px);line-height:1}
+.facts{margin:10px 0 0;display:grid;gap:2px;font-size:15px;color:var(--muted)}.facts b{color:var(--ink)}
+.week{background:var(--card);border-radius:14px;padding:16px 18px}
+.week h3{font-size:20px;margin-bottom:6px}.week b{color:var(--ok);margin-inline-end:6px}.week p{margin:0 0 6px;font-size:15px}
+.today{background:var(--card);color:var(--ink);border-radius:18px;padding:18px}
+.dnav{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.dnav h3{flex:1;font-size:21px;text-align:center;white-space:nowrap}
+.dnav button{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg)}
+.dnav button:disabled{opacity:.35}
+.dnav .t{width:auto;padding:0 14px;border-radius:22px;font-size:14px}
+.grp{font-weight:700;font-size:14px;color:var(--muted);margin:14px 0 6px;display:flex;justify-content:space-between}
+.item{display:flex;gap:12px;align-items:center;width:100%;min-height:48px;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 4px}
+.box{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid var(--ok);display:grid;place-items:center;font-size:16px;color:var(--on)}
+.item[aria-checked=true] .box{background:var(--ok)}.item[aria-checked=true] .box::after{content:"✓"}
+.item[aria-checked=true] .lbl{color:var(--muted);text-decoration:line-through}
+.item small{display:block;color:var(--muted);font-size:13px;text-decoration:none}
+.meter{height:8px;background:var(--bg);border-radius:6px;overflow:hidden;margin-top:14px}.meter i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+.memo{width:100%;margin-top:14px;font-family:inherit;font-size:16px;line-height:1.5;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:70px;resize:vertical}
+nav.links{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.links .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav.links a{flex:none;color:var(--ink);text-decoration:none;padding:10px 14px;border-radius:20px;font-size:15px}
+nav.links a:hover{background:var(--blush)}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"s" "t" "w"}}
+@media(max-width:460px){.wrap{padding:0 14px}.ringbox{grid-template-columns:minmax(0,132px) minmax(0,1fr);gap:16px}.top{margin-bottom:10px}.today{padding:14px}.hero{padding:18px 0 24px}section{padding:36px 0}}
+</style>
+<header class="hero">
+ <div class="wrap">
+  <div class="stat">
+   <div class="top"><h1>임신 일일 체크</h1><span style="display:flex;gap:8px;align-items:center"><span class="sync" id="sync">연결 중…</span><button class="out-btn" id="logout">로그아웃</button></span></div>
+   <div class="ringbox">
+    <svg class="ring" id="ring" viewBox="0 0 200 200" role="img" aria-label="40주 중 현재 진행"></svg>
+    <div>
+     <div class="big" id="ga"></div>
+     <div class="facts">
+      <span>출산 예정일 <b id="due"></b></span>
+      <span id="dday"></span>
+      <span id="tri"></span>
+     </div>
+    </div>
+   </div>
+  </div>
+  <div class="week" id="weekbox"></div>
+  <div class="today" id="today">
+   <div class="dnav">
+    <button id="prev" aria-label="전날">◀</button>
+    <h3 id="dlabel"></h3>
+    <button id="next" aria-label="다음 날">▶</button>
+    <button class="t" id="tbtn">오늘</button>
+   </div>
+   <div id="checks"></div>
+   <div class="meter"><i id="meter"></i></div>
+   <textarea class="memo" id="memo" placeholder="오늘 메모 (컨디션, 입덧, 먹은 것, 병원에서 들은 말 등)"></textarea>
+  </div>
+ </div>
+</header>
+
+<nav class="links"><div class="wrap">
+ <a href="#meal">식단</a><a href="#todo">한 번 할 일</a><a href="#plan">진료 일정</a><a href="#know">알아야 할 것</a><a href="#log">기록</a><a href="#set">설정</a>
+</div></nav>
+
+<style>
+.meals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.meal{background:var(--card);border-radius:14px;padding:16px}
+.meal b{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.meal span{font-size:17px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:16px;max-width:420px}
+.days button{height:44px;border-radius:22px;border:1px solid var(--line);background:none;padding:0}
+.days button[aria-pressed=true]{background:var(--ok);color:var(--on);border-color:var(--ok)}
+.tip{margin-top:16px;font-size:15px;color:var(--muted)}
+@media(max-width:760px){.meals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="meal"><div class="wrap">
+ <h2>오늘의 식단 가이드</h2>
+ <p class="lead">임신 초기에 맞춘 일주일 순환 식단이에요. 엽산이 많은 채소·콩·잘 익힌 단백질 위주이고, 간 요리는 넣지 않았어요.</p>
+ <div class="days" id="days"></div>
+ <div class="meals" id="meals"></div>
+ <p class="tip">입덧이 심한 날엔 식단보다 <b>먹을 수 있는 것을 조금씩 자주</b> 먹는 게 먼저예요. 차갑고 냄새가 덜한 음식(과일, 크래커, 차가운 밥, 두유)이 잘 넘어가는 경우가 많아요.</p>
+</div></section>
+
+<style>
+#todo{background:var(--blush)}
+.tasks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+.tasks .item{border-color:var(--line)}
+.cnt{font-family:"Gowun Dodum";font-size:20px;color:var(--ok)}
+@media(max-width:760px){.tasks{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="todo"><div class="wrap">
+ <h2>한 번만 하면 되는 일 <span class="cnt" id="tcnt"></span></h2>
+ <p class="lead">임신 초기에 처리해 두면 좋은 일들이에요. 체크하면 두 사람 화면에 똑같이 표시돼요. 필요한 일은 아래에서 직접 추가할 수 있어요.</p>
+ <div class="tasks" id="tasks"></div>
+ <form id="addf" style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap">
+  <input id="addt" placeholder="할 일 추가 (예: 산후조리원 알아보기)" style="flex:1 1 220px;height:46px;font-family:inherit;font-size:16px;color:inherit;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card)">
+  <button style="height:46px;padding:0 20px;border-radius:23px;border:0;background:var(--ok);color:var(--on)">추가</button>
+ </form>
+</div></section>
+
+<style>
+.tl{display:grid;gap:0}
+.st{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.st .w{font-family:"Gowun Dodum";font-size:20px}
+.st p{margin:2px 0 0;color:var(--muted);font-size:15px}
+.st .when{font-size:14px;color:var(--muted);text-align:end;white-space:nowrap}
+.st.now{background:var(--card);border-radius:12px;padding-inline:12px;border-color:transparent}
+.st.now .w{color:var(--ok)}.st.past{opacity:.55}
+.tag{display:inline-block;background:var(--ok);color:var(--on);font-size:12px;border-radius:10px;padding:1px 8px;margin-inline-start:6px;vertical-align:middle}
+@media(max-width:600px){.st{grid-template-columns:72px minmax(0,1fr)}.st .when{grid-column:2;text-align:start}}
+</style>
+<section id="plan"><div class="wrap">
+ <h2>진료·검사 일정</h2>
+ <p class="lead">일반적인 일정이에요. 병원마다 조금씩 다르니 병원 안내를 따르세요. 날짜는 위 주수 기준으로 자동 계산돼요.</p>
+ <div class="tl" id="tl"></div>
+</div></section>
+
+<style>
+#know{background:var(--blush)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.card{background:var(--card);border-radius:16px;padding:20px 22px}
+.card h3{font-size:22px;margin-bottom:10px}
+.card ul{margin:0;padding-inline-start:20px}.card li{margin-bottom:6px}
+.card p{margin:0 0 8px}
+.card.warn{border:2px solid var(--ok)}.card li::marker{color:var(--muted)}
+.card .src{font-size:13px;color:var(--muted);margin-top:8px}
+.card a{color:var(--ok)}
+</style>
+<section id="know"><div class="wrap">
+ <h2>내가 알아야 할 것</h2>
+ <p class="lead">남편으로서 알아 두면 좋은 내용을 주제별로 정리했어요. 의학적 판단은 항상 담당 의사가 우선이에요.</p>
+ <div class="cards">
+  <div class="card warn">
+   <h3>바로 병원에 연락할 신호</h3>
+   <ul>
+    <li>생리처럼 많은 출혈, 덩어리가 나오는 출혈</li>
+    <li>심한 복통, 특히 한쪽 아랫배가 계속 아픔</li>
+    <li>38도 이상의 열</li>
+    <li>물도 못 넘길 만큼 계속 토함(하루 넘게)</li>
+    <li>어지러워 쓰러질 것 같거나 실제로 쓰러짐</li>
+    <li>소변 볼 때 아프거나 피가 섞임</li>
+   </ul>
+   <p style="margin-top:10px"><b>위급하면 119.</b> 다니는 산부인과 전화번호를 휴대폰 즐겨찾기에 저장해 두세요. 약간의 갈색 분비물은 초기에 흔할 수 있지만, 그래도 병원에 물어보는 게 좋아요.</p>
+  </div>
+  <div class="card">
+   <h3>임신 주수 읽는 법</h3>
+   <p>병원에서 말하는 주수는 <b>마지막 생리 시작일</b>부터 센 날짜예요. 실제 수정은 그로부터 약 2주 뒤라서, 수정 후 지난 기간보다 2주 정도 많게 나와요.</p>
+   <p>출산 예정일은 기준일 + 280일(40주)이에요. 7~12주쯤 초음파로 아기 크기를 재면 병원이 날짜를 조금 조정할 수 있어요. 그럴 땐 아래 설정에서 기준일을 바꾸면 돼요.</p>
+  </div>
+  <div class="card">
+   <h3>우리 메모</h3>
+   <p style="font-size:15px;color:var(--muted)">병원에서 들은 설명, 복용했던 약, 주의할 점처럼 두 사람이 같이 기억해야 할 내용을 적어 두세요. 두 사람에게 똑같이 보여요.</p>
+   <textarea class="memo" id="pmemo" style="min-height:180px" placeholder="예: 다음 진료 때 물어볼 것, 의사 설명 요약"></textarea>
+  </div>
+  <div class="card">
+   <h3>영양제</h3>
+   <ul>
+    <li><b>엽산</b> 하루 400μg, 최소 12주까지. 보건소에 등록하면 무료로 받을 수 있어요.</li>
+    <li><b>비타민D</b> 2000IU는 흔히 먹는 용량이에요. 진료 때 먹고 있다고 알려 주세요.</li>
+    <li><b>비타민A(레티놀) 고용량은 피하기.</b> 종합비타민을 살 땐 성분표를 확인하고 약사에게 물어보세요.</li>
+    <li><b>철분제</b>는 보통 16주 이후부터 먹어요(보건소에서 5개월분 지원).</li>
+    <li>새 약이나 영양제는 의사·약사에게 확인한 뒤에 먹어요. 감기약, 진통제도 마찬가지예요.</li>
+   </ul>
+  </div>
+  <div class="card">
+   <h3>피해야 할 것</h3>
+   <ul>
+    <li>술, 담배와 간접흡연(남편 흡연 포함)</li>
+    <li>날것·덜 익힌 고기, 회, 육회, 반숙 계란</li>
+    <li>살균 안 된 우유·치즈, 오래된 훈제 식품</li>
+    <li>간 요리 자주 먹기(비타민A가 많아요)</li>
+    <li>수은이 많을 수 있는 큰 생선(황새치, 대형 참치 등) 자주 먹기</li>
+    <li>카페인 과다: 하루 커피 1~2잔 이내로</li>
+    <li>고양이 배변 처리, 독한 세제·페인트 냄새</li>
+    <li>사우나, 뜨거운 탕, 무거운 짐 들기</li>
+   </ul>
+  </div>
+  <div class="card">
+   <h3>임신 초기 몸의 변화</h3>
+   <ul>
+    <li><b>입덧</b>: 6주쯤 시작해서 12~14주쯤 나아지는 경우가 많아요. 공복일 때 더 심해요.</li>
+    <li><b>피로와 졸림</b>: 게으른 게 아니라 호르몬 때문이에요. 낮잠을 자게 해 주세요.</li>
+    <li><b>냄새에 예민</b>: 요리 냄새, 향수, 음식물 쓰레기 냄새가 힘들 수 있어요.</li>
+    <li>잦은 소변, 가슴 통증, 감정 기복도 흔해요.</li>
+   </ul>
+  </div>
+  <div class="card">
+   <h3>남편이 할 수 있는 것</h3>
+   <ul>
+    <li>진료와 검사에 가능하면 함께 가기</li>
+    <li>해결책보다 먼저 들어 주기. "괜찮아"보다 "힘들지?"</li>
+    <li>요리, 음식물 쓰레기, 분리수거, 청소는 남편 담당</li>
+    <li>입덧할 때 먹고 싶다는 건 바로 구해 오기</li>
+    <li>임신 사실 알리는 시기는 두 사람이 같이 정하기(보통 12주 이후)</li>
+   </ul>
+  </div>
+  <div class="card">
+   <h3>지원 제도 (2026년 기준)</h3>
+   <ul>
+    <li><b>국민행복카드</b>: 임신·출산 진료비 100만 원. 출산 예정일(또는 출산일)부터 2년 안에 써야 해요. 카드사·은행·건보공단·온라인에서 신청.</li>
+    <li><b>보건소 임산부 등록</b>: 엽산제·철분제, 모자보건수첩, 지역 지원 안내</li>
+    <li><b>임산부 독감 접종</b>: 주수와 상관없이 무료(내년 4월 30일까지)</li>
+    <li><b>직장</b>: 태아 검진 시간 청구 가능, 근로시간 단축 제도 확인</li>
+   </ul>
+   <p class="src">제도와 금액은 바뀔 수 있으니 신청할 때 복지로·건강보험공단에서 다시 확인하세요.</p>
+  </div>
+ </div>
+</div></section>
+
+<style>
+.bars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;align-items:end;height:140px}
+.bar{display:flex;flex-direction:column;justify-content:end;height:100%;gap:4px;text-align:center}
+.bar i{display:block;background:var(--ok);opacity:.75;border-radius:6px 6px 2px 2px;min-height:3px}
+.bar.cur i{background:var(--gold);opacity:1}
+.bar span{font-size:12px;color:var(--muted);white-space:nowrap}
+@media(max-width:600px){.bars{gap:3px}.bar span{font-size:11px}}
+.notes{margin-top:24px;display:grid;gap:10px}
+.note{border-bottom:1px solid var(--line);padding:8px 0}.note b{font-size:14px;color:var(--muted);display:block}
+</style>
+<section id="log"><div class="wrap">
+ <h2>최근 2주 기록</h2>
+ <p class="lead">하루 체크 항목을 몇 개나 했는지 보여 줘요. 막대를 누르면 그날로 이동해요.</p>
+ <div class="bars" id="bars"></div>
+ <div class="notes" id="notes"></div>
+</div></section>
+
+<style>
+#set{background:var(--blush)}
+.setrow{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.setrow label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.setrow input{font-family:inherit;font-size:16px;color:inherit;height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.setrow button{height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--ok);color:var(--on)}
+footer{padding:28px 0 40px;font-size:14px;color:var(--muted)}
+</style>
+<section id="set"><div class="wrap">
+ <h2>설정</h2>
+ <p class="lead">기준일(마지막 생리 시작일)을 바꾸면 주수, 예정일, 일정이 모두 다시 계산돼요. 병원에서 들은 주수를 "날짜·주·일"에 넣고 맞추기를 누르는 게 가장 쉬워요.</p>
+ <div class="setrow">
+  <label>기준일<input type="date" id="lmp"></label>
+  <span style="font-size:14px;color:var(--muted)">또는 특정 날짜의 주수로 맞추기</span>
+  <label>날짜<input type="date" id="odate"></label>
+  <label>주<input type="number" id="ow" min="0" max="42" style="width:80px"></label>
+  <label>일<input type="number" id="od" min="0" max="6" style="width:70px"></label>
+  <button id="oset">맞추기</button>
+ </div>
+</div></section>
+<footer><div class="wrap">이 페이지의 정보는 일반적인 안내예요. 임신부의 상태에 대한 판단은 담당 의사와 약사의 안내가 우선이에요.</div></footer>
+</div>
+
+<script type="module">
+// ===== 1) Firebase 콘솔에서 복사한 설정으로 바꾸세요 =====
+const firebaseConfig = {
+  apiKey: "AIzaSyCWDUlecG1uDWYcrIWKQ21aWThdH4VhDDA",
+  authDomain: "pregnancy-7c184.firebaseapp.com",
+  projectId: "pregnancy-7c184",
+  storageBucket: "pregnancy-7c184.firebasestorage.app",
+  messagingSenderId: "45468326073",
+  appId: "1:45468326073:web:87581f8558d93fee152368"
+};
+// 들어올 수 있는 계정은 Firebase 콘솔의 Firestore 규칙에서만 정해요 (이메일을 코드에 적지 않음)
+// ==========================================================
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, onSnapshot, setDoc, deleteDoc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const dn=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
+const add=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return key(d)};
+const fmt=s=>{const d=parse(s);return `${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`};
+const WD=['일','월','화','수','목','금','토'];
+const short=s=>{const d=parse(s);return `${d.getMonth()+1}/${d.getDate()}`};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const DAILY=[
+ {g:'아내',items:[
+  ['f','활성 엽산 먹기','하루 1회, 최소 12주까지'],
+  ['d','비타민D 2000IU 먹기',''],
+  ['w','물 충분히 마시기','하루 8잔 정도'],
+  ['s','조금씩 자주 먹기','공복이면 입덧이 심해져요'],
+  ['r','충분히 쉬기·낮잠','']]},
+ {g:'나(남편)',items:[
+  ['h1','영양제 먹었는지 확인하기',''],
+  ['h2','식사 한 끼 준비하거나 메뉴 챙기기','아래 식단 가이드 참고'],
+  ['h3','무거운 짐·청소·쓰레기 대신하기','세제·음식물 쓰레기 냄새 포함'],
+  ['h4','컨디션과 기분 물어보고 10분 대화하기',''],
+  ['h5','술·담배 없는 환경 지키기','간접흡연, 옷에 밴 냄새 포함']]}
+];
+const ITEMS=DAILY.flatMap(g=>g.items),NDAILY=ITEMS.length;
+
+const MEALS=[
+ ['미역국 + 현미밥 + 계란말이(완숙)','소고기 불고기 덮밥 + 시금치나물','닭백숙 + 김치(덜 매운 것)','단호박찜'],
+ ['완숙 계란 + 통밀 토스트 + 바나나','시금치 된장국 + 잡곡밥 + 두부조림','소고기 미역국 + 브로콜리 무침','크래커 + 플레인 요거트'],
+ ['누룽지 + 계란찜','비빔밥(익힌 나물, 완숙 계란)','닭가슴살 채소볶음 + 밥','사과 + 견과류 한 줌'],
+ ['오트밀 + 딸기','잔치국수(완숙 계란 고명)','고등어구이 + 콩나물무침 + 밥','고구마'],
+ ['두유 + 통밀빵 + 살균 치즈','콩나물국밥','잘 익힌 수육 + 깨끗이 씻은 쌈채소','귤 2개'],
+ ['감자수프 + 삶은 계란','김밥(익힌 재료만, 완숙 계란)','순두부탕(맵지 않게) + 애호박볶음','바나나 + 우유'],
+ ['전복죽','소고기 무국 + 잡곡밥 + 시금치나물','대구 맑은탕 + 브로콜리','키위']
+];
+
+const TASKS=[
+ ['card','국민행복카드 신청','임신·출산 진료비 100만 원 (임신 확인서 필요)'],
+ ['bogun','보건소 임산부 등록','엽산제 무료, 모자보건수첩, 지역 지원 확인'],
+ ['mother','한국마더세이프전문상담센터 상담','임신 전후에 먹은 약이 있다면 상담받기'],
+ ['ob','다음 진료 때 최근 먹은 약 알리기','약 이름, 마지막 복용일, 용량'],
+ ['vita','영양제 성분표에서 비타민A 확인','종합비타민을 새로 살 때 특히'],
+ ['flu','아내 독감 접종(무료)','내년 4월 30일까지'],
+ ['flu2','남편 독감 접종','가족이 맞아 두면 아내를 지킬 수 있어요'],
+ ['work','회사 임신 근로자 제도 확인','태아 검진 시간, 근로시간 단축'],
+ ['phone','산부인과 전화번호 즐겨찾기 저장','야간·주말 연락 방법도 물어 두기'],
+ ['smoke','집 안 금연·금주 환경 만들기','남편 흡연 시 금연 계획 세우기']
+];
+
+const PLAN=[
+ [6,8,'아기집·심장 소리 확인','초음파로 아기집과 심장이 뛰는 걸 확인해요.'],
+ [10,13,'목덜미 투명대 초음파 · 1차 기형아 검사','11~13주 사이에 받는 중요한 검사예요. 남편도 함께 가면 좋아요.'],
+ [15,20,'2차 기형아 검사(쿼드)','피검사로 해요.'],
+ [16,16,'철분제 시작','보건소에서 5개월분을 받을 수 있어요.'],
+ [20,24,'정밀 초음파','아기 몸 구조를 자세히 살펴요.'],
+ [24,28,'임신성 당뇨 검사','당 용액을 마시고 피검사를 해요.'],
+ [28,36,'2주마다 진료','후기 산전 관리가 시작돼요.'],
+ [36,40,'매주 진료','출산 준비물과 병원 가는 길을 미리 챙겨요.'],
+ [40,40,'출산 예정일','']
+];
+
+const WEEK={
+ 4:['아기는 착상을 마치고 자리를 잡는 중이에요.','생리가 늦어지고 임신 반응이 나와요.'],
+ 5:['아기는 약 2mm, 참깨만 해요. 심장과 신경관이 만들어지기 시작해요.','피로, 가슴 통증, 잦은 소변이 생길 수 있어요. 엽산이 특히 중요한 때예요.'],
+ 6:['아기는 약 4~6mm, 렌틸콩만 해요. 초음파로 심장 박동을 볼 수 있게 돼요.','입덧이 시작되는 경우가 많아요. 공복을 피하게 도와주세요.'],
+ 7:['아기는 약 1cm, 블루베리만 해요. 팔다리 싹이 생겨요.','입덧과 피로가 심해질 수 있어요. 집안일을 더 맡아 주세요.'],
+ 8:['아기는 약 1.6cm, 라즈베리만 해요. 손가락이 생기기 시작해요.','냄새에 아주 예민해질 수 있어요. 요리 냄새를 줄여 주세요.'],
+ 9:['아기는 약 2.3cm, 체리만 해요. 주요 장기가 자리를 잡아 가요.','감정 기복이 생길 수 있어요. 많이 들어 주세요.'],
+ 10:['아기는 약 3cm, 대추만 해요. 이제 "배아"가 아닌 "태아"라고 불러요.','곧 1차 기형아 검사 시기예요. 예약을 확인하세요.'],
+ 11:['아기는 약 4cm, 무화과만 해요.','목덜미 투명대 검사 시기예요(11~13주).'],
+ 12:['아기는 약 5.4cm, 라임만 해요. 반사 운동을 시작해요.','입덧이 조금씩 나아지는 경우가 많아요. 임신 소식 알리기를 의논해 보세요.'],
+ 13:['아기는 약 7cm, 레몬만 해요. 초기가 끝나 가요.','유산 위험이 크게 줄어드는 시기예요.'],
+ 14:['아기는 약 8.5cm예요. 임신 중기가 시작돼요.','컨디션이 좋아지는 경우가 많아요. 가벼운 산책을 함께 해 보세요.']
+};
+
+const today=key(new Date());
+const S={lmp:null,view:today,checks:new Set(),notes:{},tasks:new Set(),custom:[],memo:'',mealDay:null};
+const ga=d=>dn(d)-dn(S.lmp);
+
+function renderTop(){
+ if(!S.lmp){$('ga').textContent='설정 전';$('due').textContent='-';$('dday').textContent='아래 설정에서 주수를 맞춰 주세요';$('tri').textContent='';$('ring').innerHTML='';$('weekbox').innerHTML='<h3>시작하기</h3><p>맨 아래 <a href="#set" style="color:var(--ok)">설정</a>에서 병원에서 들은 주수를 입력하면 모든 날짜가 계산돼요.</p>';return}
+ const g=ga(today),w=Math.floor(g/7),d=g%7,due=add(S.lmp,280),left=dn(due)-dn(today);
+ $('ga').textContent=g>=0?`${w}주 ${d}일`:'기준일 전';
+ $('due').textContent=fmt(due);
+ $('dday').textContent=left>0?`출산까지 D-${left}`:left===0?'오늘이 예정일이에요':`예정일 +${-left}일`;
+ $('tri').textContent=w<14?'임신 초기 (1~13주)':w<28?'임신 중기 (14~27주)':'임신 후기 (28주~)';
+ const p=Math.min(Math.max(g/280,0),1),r=82,c=2*Math.PI*r;
+ const tick=wk=>{const a=wk/40*2*Math.PI-Math.PI/2;return `<line x1="${100+70*Math.cos(a)}" y1="${100+70*Math.sin(a)}" x2="${100+94*Math.cos(a)}" y2="${100+94*Math.sin(a)}" class="tk" stroke-width="2"/>`};
+ const a=p*2*Math.PI-Math.PI/2;
+ $('ring').innerHTML=`<circle class="tr" cx="100" cy="100" r="${r}" fill="none" stroke-width="14"/>
+ <circle class="pg" cx="100" cy="100" r="${r}" fill="none" stroke-width="14" stroke-linecap="round" stroke-dasharray="${c*p} ${c}" transform="rotate(-90 100 100)"/>
+ ${tick(14)}${tick(28)}
+ <circle class="dot" cx="${100+r*Math.cos(a)}" cy="${100+r*Math.sin(a)}" r="9"/>
+ <text x="100" y="98" text-anchor="middle" font-size="32" font-family="Gowun Dodum">${w}주</text>
+ <text class="sm" x="100" y="124" text-anchor="middle" font-size="18">40주 중 ${Math.round(p*100)}%</text>`;
+ const info=WEEK[w]||(w<28?['아기가 쑥쑥 크는 중기예요.','정기 검진 일정을 아래에서 확인하세요.']:['출산을 준비하는 후기예요.','진료가 잦아져요. 출산 가방을 미리 챙겨 두세요.']);
+ $('weekbox').innerHTML=`<h3>${w}주차 이번 주</h3><p><b>아기</b> ${info[0]}</p><p><b>엄마</b> ${info[1]}</p>`;
+}
+
+function renderChecks(){
+ const v=S.view,dd=parse(v);
+ $('dlabel').textContent=`${dd.getMonth()+1}월 ${dd.getDate()}일 (${WD[dd.getDay()]})`;
+ $('next').disabled=v>=today;$('tbtn').style.display=v===today?'none':'';
+ let done=0;
+ $('checks').innerHTML=DAILY.map(g=>{
+  const n=g.items.filter(([i])=>S.checks.has(v+'_'+i)).length;done+=n;
+  return `<div class="grp"><span>${g.g}</span><span>${n}/${g.items.length}</span></div>`+g.items.map(([i,t,s])=>`<button class="item" role="checkbox" aria-checked="${S.checks.has(v+'_'+i)}" data-c="${i}"><span class="box"></span><span class="lbl">${t}${s?`<small>${s}</small>`:''}</span></button>`).join('')
+ }).join('');
+ $('meter').style.width=(done/NDAILY*100)+'%';
+ const m=$('memo');if(document.activeElement!==m)m.value=S.notes[v]||'';
+}
+
+function renderMeals(){
+ const di=S.mealDay??parse(today).getDay();
+ $('days').innerHTML=WD.map((d,i)=>`<button aria-pressed="${i===di}" data-m="${i}">${d}</button>`).join('');
+ const L=['아침','점심','저녁','간식'];
+ $('meals').innerHTML=MEALS[di].map((x,i)=>`<div class="meal"><b>${L[i]}</b><span>${x}</span></div>`).join('');
+}
+
+function renderTasks(){
+ const base=TASKS.map(([i,t,s])=>`<button class="item" role="checkbox" aria-checked="${S.tasks.has(i)}" data-t="${i}"><span class="box"></span><span class="lbl">${t}<small>${s}</small></span></button>`);
+ const mine=S.custom.map(c=>`<div style="display:flex;align-items:center"><button class="item" role="checkbox" aria-checked="${!!c.done}" data-u="${esc(c.id)}"><span class="box"></span><span class="lbl">${esc(c.t)}<small>직접 추가함</small></span></button><button data-x="${esc(c.id)}" aria-label="삭제" style="flex:none;width:44px;height:44px;border:0;background:none;color:var(--muted);font-size:20px">×</button></div>`);
+ $('tasks').innerHTML=base.concat(mine).join('');
+ const total=TASKS.length+S.custom.length,dn2=TASKS.filter(([i])=>S.tasks.has(i)).length+S.custom.filter(c=>c.done).length;
+ $('tcnt').textContent=`${dn2}/${total}`;
+}
+
+function renderPlan(){
+ if(!S.lmp){$('tl').innerHTML='<p class="lead">기준일을 설정하면 날짜가 표시돼요.</p>';return}
+ const w=Math.floor(ga(today)/7);
+ $('tl').innerHTML=PLAN.map(([a,b,t,p])=>{
+  const cls=w>b?'past':w>=a?'now':'';
+  const s=add(S.lmp,a*7),e=add(S.lmp,b*7+6);
+  return `<div class="st ${cls}"><span class="w">${a===b?a+'주':a+'~'+b+'주'}</span><div><b>${t}</b>${cls==='now'?'<span class="tag">지금</span>':''}${p?`<p>${p}</p>`:''}</div><span class="when">${a===b&&a===40?fmt(add(S.lmp,280)):short(s)+' ~ '+short(e)}</span></div>`}).join('');
+}
+
+function renderLog(){
+ const days=[...Array(14)].map((_,i)=>add(today,i-13));
+ $('bars').innerHTML=days.map(d=>{const n=ITEMS.filter(([i])=>S.checks.has(d+'_'+i)).length;
+  return `<button class="bar ${d===S.view?'cur':''}" data-d="${d}" style="background:none;border:0;padding:0" aria-label="${short(d)} ${n}개 완료"><i style="height:${Math.max(n/NDAILY*100,2)}%"></i><span>${parse(d).getDate()===1||d===days[0]?short(d):parse(d).getDate()}</span></button>`}).join('');
+ const ns=Object.entries(S.notes).filter(([,t])=>t&&t.trim()).sort((a,b)=>a[0]<b[0]?1:-1).slice(0,10);
+ $('notes').innerHTML='';
+ ns.forEach(([d,t])=>{const el=document.createElement('div');el.className='note';const b=document.createElement('b');b.textContent=`${fmt(d)} 메모`;const p=document.createElement('div');p.textContent=t;p.style.whiteSpace='pre-wrap';el.append(b,p);$('notes').append(el)});
+}
+
+function renderMemo(){const m=$('pmemo');if(document.activeElement!==m)m.value=S.memo}
+function all(){renderTop();renderChecks();renderMeals();renderTasks();renderPlan();renderLog();renderMemo();if(S.lmp)$('lmp').value=S.lmp}
+all();
+
+// ===== Firebase =====
+let db=null,unsubs=[];
+const configured=!firebaseConfig.apiKey.startsWith('여기에');
+const sync=t=>$('sync').textContent=t;
+let authRef=null;
+const fail=e=>{console.error(e);if(e?.code==='permission-denied'&&authRef?.currentUser){$('gmsg').textContent=`${authRef.currentUser.email} 계정은 등록되지 않았어요.`;signOut(authRef);return}sync('저장 실패 · 인터넷 연결을 확인해 주세요')};
+const save=(p,o)=>db&&setDoc(doc(db,...p.split('/')),o).catch(fail);
+const del=p=>db&&deleteDoc(doc(db,...p.split('/'))).catch(fail);
+
+$('checks').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const id=S.view+'_'+b.dataset.c;
+ if(S.checks.has(id)){S.checks.delete(id);del('checks/'+id)}else{S.checks.add(id);save('checks/'+id,{d:S.view,i:b.dataset.c})}
+ renderChecks();renderLog()});
+$('tasks').addEventListener('click',e=>{
+ const b=e.target.closest('[data-t]');if(b){const id=b.dataset.t;if(S.tasks.has(id)){S.tasks.delete(id);del('tasks/'+id)}else{S.tasks.add(id);save('tasks/'+id,{done:true})}renderTasks();return}
+ const u=e.target.closest('[data-u]');if(u){const c=S.custom.find(x=>x.id===u.dataset.u);if(c){c.done=!c.done;save('custom/'+c.id,{t:c.t,done:c.done,at:c.at??null});renderTasks()}return}
+ const x=e.target.closest('[data-x]');if(x){S.custom=S.custom.filter(c=>c.id!==x.dataset.x);del('custom/'+x.dataset.x);renderTasks()}
+});
+$('addf').addEventListener('submit',e=>{e.preventDefault();const t=$('addt').value.trim();if(!t||!db)return;$('addt').value='';addDoc(collection(db,'custom'),{t,done:false,at:serverTimestamp()}).catch(fail)});
+$('days').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;S.mealDay=+b.dataset.m;renderMeals()});
+$('bars').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;S.view=b.dataset.d;renderChecks();renderLog();$('today').scrollIntoView({behavior:'smooth'})});
+$('prev').onclick=()=>{S.view=add(S.view,-1);renderChecks();renderLog()};
+$('next').onclick=()=>{if(S.view<today){S.view=add(S.view,1);renderChecks();renderLog()}};
+$('tbtn').onclick=()=>{S.view=today;renderChecks();renderLog()};
+let mt,pt;
+$('memo').addEventListener('input',e=>{const v=S.view,t=e.target.value;S.notes[v]=t;clearTimeout(mt);mt=setTimeout(()=>{save('notes/'+v,{d:v,t});renderLog()},800)});
+$('pmemo').addEventListener('input',e=>{S.memo=e.target.value;clearTimeout(pt);pt=setTimeout(()=>save('memo/main',{t:S.memo}),800)});
+function setLmp(v){if(!v)return;S.lmp=v;all();save('settings/main',{lmp:v})}
+$('lmp').addEventListener('change',e=>setLmp(e.target.value));
+$('odate').value=today;
+$('oset').onclick=()=>{const d=$('odate').value,w=+$('ow').value,x=+$('od').value;if(!d||$('ow').value==='')return;setLmp(add(d,-(w*7+(x||0))))};
+
+function listen(){
+ const since=add(today,-60);
+ unsubs.push(
+  onSnapshot(doc(db,'settings','main'),s=>{const v=s.exists()?s.data().lmp:null;if(v&&v!==S.lmp){S.lmp=v;all()}sync('두 사람이 함께 쓰는 중')},fail),
+  onSnapshot(query(collection(db,'checks'),where('d','>=',since)),q=>{S.checks=new Set(q.docs.map(x=>x.id));renderChecks();renderLog()},fail),
+  onSnapshot(query(collection(db,'notes'),where('d','>=',since)),q=>{q.docs.forEach(x=>{const o=x.data();S.notes[o.d]=o.t||''});renderChecks();renderLog()},fail),
+  onSnapshot(collection(db,'tasks'),q=>{S.tasks=new Set(q.docs.map(x=>x.id));renderTasks()},fail),
+  onSnapshot(collection(db,'custom'),q=>{S.custom=q.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(a.at?.seconds||9e9)-(b.at?.seconds||9e9));renderTasks()},fail),
+  onSnapshot(doc(db,'memo','main'),s=>{S.memo=s.exists()?(s.data().t||''):'';renderMemo()},fail)
+ );
+}
+
+if(!configured){
+ $('gtxt').textContent='아직 Firebase 설정이 들어가지 않았어요. index.html 맨 아래 firebaseConfig를 채워 주세요.';
+ $('login').disabled=true;
+}else{
+ const app=initializeApp(firebaseConfig);
+ const auth=getAuth(app);authRef=auth;
+ db=null;
+ const fsdb=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+ const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
+ getRedirectResult(auth).catch(e=>$('gmsg').textContent='로그인 실패: '+e.code);
+ $('login').onclick=async()=>{
+  $('gmsg').textContent='';
+  try{await signInWithPopup(auth,provider)}
+  catch(e){if(/popup-blocked|operation-not-supported/.test(e.code))signInWithRedirect(auth,provider);else if(!/popup-closed|cancelled/.test(e.code))$('gmsg').textContent='로그인 실패: '+e.code}
+ };
+ $('logout').onclick=()=>signOut(auth);
+ onAuthStateChanged(auth,u=>{
+  unsubs.forEach(f=>f());unsubs=[];
+  if(u){db=fsdb;document.body.className='in';sync('불러오는 중…');listen()}
+  else{db=null;document.body.className='out'}
+ });
+}
+</script>
+</body>
+</html>
