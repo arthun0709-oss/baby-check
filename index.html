@@ -71,7 +71,7 @@ body.out #app{display:none}body.in #gate{display:none}
 .box{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid var(--ok);display:grid;place-items:center;font-size:16px;color:var(--on)}
 .item[aria-checked=true] .box{background:var(--ok)}.item[aria-checked=true] .box::after{content:"✓"}
 .item[aria-checked=true] .lbl{color:var(--muted);text-decoration:line-through}
-.item small{display:block;color:var(--muted);font-size:13px;text-decoration:none}
+.tm{display:inline-block;min-width:3.3em;font-size:14px;color:var(--ok);font-variant-numeric:tabular-nums}.item small{display:block;color:var(--muted);font-size:13px;text-decoration:none}
 .meter{height:8px;background:var(--bg);border-radius:6px;overflow:hidden;margin-top:14px}.meter i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
 .memo{width:100%;margin-top:14px;font-family:inherit;font-size:16px;line-height:1.5;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:70px;resize:vertical}
 nav.links{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -122,7 +122,7 @@ nav.links a:hover{background:var(--blush)}
 .days button small{display:block;font-size:12px;color:var(--muted)}
 .days button[aria-pressed=true]{background:var(--ok);color:var(--on);border-color:var(--ok)}
 .days button[aria-pressed=true] small{color:var(--on)}
-.meals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.meals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .meal{background:var(--card);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
 .meal.snack{background:transparent;border:1px dashed var(--line)}
 .meal .h{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}
@@ -141,12 +141,12 @@ nav.links a:hover{background:var(--blush)}
 .buy a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:16px;padding:6px 12px;background:var(--bg)}
 .ptip{margin-top:12px;font-size:15px;background:var(--blush);border-radius:10px;padding:10px 12px}
 .tip{margin-top:16px;font-size:15px;color:var(--muted)}
-@media(max-width:900px){.meals{grid-template-columns:repeat(2,minmax(0,1fr))}.meal.big{grid-column:span 2}}
+@media(max-width:900px){.meals{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.rgrid{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section id="meal"><div class="wrap">
  <h2>식단</h2>
- <p class="lead">오늘부터 7일 식단이에요. 끼니 사이 간식도 함께 적었어요. <b>✎</b>를 누르면 그날 메뉴를 바꿀 수 있고, 두 사람 화면에 같이 반영돼요.</p>
+ <p class="lead">아점 + 저녁 두 끼에 맞춘 2주 순환 식단이에요. 일어나서와 오후에 가벼운 간식을 넣어 공복이 길지 않게 했어요. <b>✎</b>를 누르면 그날 메뉴를 바꿀 수 있고, 두 사람 화면에 같이 반영돼요.</p>
  <div class="days" id="days"></div>
  <div class="meals" id="meals"></div>
  <div class="recipe" id="recipe" hidden></div>
@@ -259,7 +259,10 @@ nav.links a:hover{background:var(--blush)}
     <li><b>엽산</b> 하루 400μg, 최소 12주까지. 보건소에 등록하면 무료로 받을 수 있어요.</li>
     <li><b>비타민D</b> 2000IU는 흔히 먹는 용량이에요. 진료 때 먹고 있다고 알려 주세요.</li>
     <li><b>비타민A(레티놀) 고용량은 피하기.</b> 종합비타민을 살 땐 성분표를 확인하고 약사에게 물어보세요.</li>
+    <li><b>오메가3(DHA)</b>는 DHA 기준 하루 200~300mg 정도면 돼요. 생선유든 식물성(조류) 오일이든 괜찮아요. <b>대구 간유(간 기름) 제품은 비타민A가 많아서 피하세요.</b></li>
+    <li><b>유산균</b>은 꼭 먹어야 하는 건 아니에요. 변비가 있거나 먹고 싶으면 먹어도 괜찮아요.</li>
     <li><b>철분제</b>는 보통 16주 이후부터 먹어요(보건소에서 5개월분 지원).</li>
+    <li>영양제를 여러 개 먹으면 <b>엽산·비타민D·비타민A가 겹치지 않는지</b> 성분표를 확인하세요.</li>
     <li>새 약이나 영양제는 의사·약사에게 확인한 뒤에 먹어요. 감기약, 진통제도 마찬가지예요.</li>
    </ul>
   </div>
@@ -370,6 +373,16 @@ footer{padding:28px 0 40px;font-size:14px;color:var(--muted)}
 <section id="set"><div class="wrap">
  <h2>설정</h2>
  <p class="lead">기준일(마지막 생리 시작일)을 바꾸면 주수, 예정일, 일정이 모두 다시 계산돼요. 병원에서 들은 주수를 "날짜·주·일"에 넣고 맞추기를 누르는 게 가장 쉬워요.</p>
+ <h3 style="font-size:22px;margin:0 0 8px">하루 시간표</h3>
+ <p class="lead" style="margin-bottom:12px">두 분 생활에 맞게 바꾸면 체크리스트와 식단의 시간이 같이 바뀌어요.</p>
+ <div class="setrow" style="margin-bottom:28px">
+  <label>일어나서<input type="time" id="t_wake"></label>
+  <label>아점<input type="time" id="t_brunch"></label>
+  <label>오후 간식<input type="time" id="t_snack"></label>
+  <label>저녁<input type="time" id="t_dinner"></label>
+  <button id="tset">시간 저장</button>
+ </div>
+ <h3 style="font-size:22px;margin:0 0 8px">임신 주수</h3>
  <div class="setrow">
   <label>기준일<input type="date" id="lmp"></label>
   <span style="font-size:14px;color:var(--muted)">또는 특정 날짜의 주수로 맞추기</span>
@@ -410,21 +423,30 @@ const WD=['일','월','화','수','목','금','토'];
 const short=s=>{const d=parse(s);return `${d.getMonth()+1}/${d.getDate()}`};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+// [id, 할 일, 설명, 시간 기준(wake/brunch/snack/dinner), 선택 여부]
 const DAILY=[
- {g:'아내',items:[
-  ['f','활성 엽산 먹기','하루 1회, 최소 12주까지'],
-  ['d','비타민D 2000IU 먹기',''],
-  ['w','물 충분히 마시기','하루 8잔 정도'],
-  ['s','조금씩 자주 먹기','공복이면 입덧이 심해져요'],
+ {g:'아내 · 영양제',items:[
+  ['f','활성 엽산','아점 먹고 바로','brunch'],
+  ['d','비타민D 2000IU','아점 먹고 바로 (기름기 있는 식사와 함께 흡수가 잘 돼요)','brunch'],
+  ['o','오메가3 (DHA)','저녁 먹고 바로 (식후에 먹으면 비린 트림이 덜해요)','dinner'],
+  ['p','유산균 (선택)','일어나서 · 제품 안내대로 매일 같은 시간에','wake',1]]},
+ {g:'아내 · 식사',items:[
+  ['m1','일어나서 가볍게 먹기','크래커·과일·우유 등. 공복 입덧 줄이기','wake'],
+  ['m2','아점','','brunch'],
+  ['m3','오후 간식','','snack'],
+  ['m4','저녁','','dinner'],
+  ['w','물 충분히 마시기','하루 8잔 정도, 조금씩 자주'],
   ['r','충분히 쉬기·낮잠','']]},
  {g:'나(남편)',items:[
-  ['h1','영양제 먹었는지 확인하기',''],
-  ['h2','식사 한 끼 준비하거나 메뉴 챙기기','아래 식단 가이드 참고'],
+  ['h1','영양제 먹었는지 확인하기','아점 후·저녁 후'],
+  ['h2','식사 한 끼 준비하거나 메뉴 챙기기','아래 식단 참고'],
   ['h3','무거운 짐·청소·쓰레기 대신하기','세제·음식물 쓰레기 냄새 포함'],
   ['h4','컨디션과 기분 물어보고 10분 대화하기',''],
   ['h5','술·담배 없는 환경 지키기','간접흡연, 옷에 밴 냄새 포함']]}
 ];
-const ITEMS=DAILY.flatMap(g=>g.items),NDAILY=ITEMS.length;
+const ITEMS=DAILY.flatMap(g=>g.items).filter(x=>!x[4]),NDAILY=ITEMS.length;
+const TDEF={wake:'09:30',brunch:'11:30',snack:'15:30',dinner:'19:00'};
+const TNAME={wake:'일어나서',brunch:'아점',snack:'오후 간식',dinner:'저녁'};
 
 // ===== 요리 (2인분 기준) =====
 // i: 재료, s: 만드는 법, b: 장보기 검색어, p: 임신 중 팁
@@ -518,28 +540,66 @@ const DISH={
   i:['비엔나 소시지 300g','양파 1/2개, 파프리카 1개, 양배추 조금','케첩 2큰술, 굴소스 0.5큰술, 올리고당 1큰술'],
   s:['소시지에 칼집을 내 끓는 물에 1분 데쳐요.','채소를 볶다가 소시지를 넣고 속까지 뜨겁게 볶아요.','양념을 넣어 1분 더 볶아요.'],
   b:['비엔나 소시지','파프리카','케첩'],p:'소시지는 김이 날 만큼 뜨겁게 익혀 주세요. 가공육이라 자주보다는 가끔이 좋아요.'},
+ tteokguk:{n:'소고기 떡국',t:'25분',
+  i:['떡국떡 400g','국거리 소고기 150g','계란 2개(지단)','국간장 2큰술, 다진 마늘, 참기름, 김가루','물 1.2L'],
+  s:['떡은 찬물에 10분 담가 둬요.','참기름에 소고기를 볶다가 물을 붓고 15분 끓여 국물을 내요.','국간장·마늘로 간하고 떡을 넣어 떠오를 때까지 5분 끓여요.','계란은 지단으로 완전히 익혀 채 썰어 올리고 김가루를 뿌려요.'],
+  b:['떡국떡','국거리 소고기','김가루'],p:'계란을 국에 풀 때는 완전히 익을 때까지 끓여 주세요.'},
+ tomatoegg:{n:'토마토 계란볶음 덮밥',t:'15분',
+  i:['토마토 2개','계란 4개','대파 조금, 굴소스 1큰술, 설탕 약간','밥 2공기'],
+  s:['토마토는 한입 크기로 썰어요.','계란을 스크램블해서 완전히 익힌 뒤 덜어 둬요.','파기름을 내고 토마토를 볶아 즙이 나오면 굴소스·설탕을 넣어요.','계란을 다시 넣어 섞고 밥 위에 올려요.'],
+  b:['토마토','계란','굴소스'],p:'새콤해서 입덧할 때 잘 넘어가는 경우가 많아요.'},
+ salmon:{n:'연어구이 + 시금치나물 + 밥',t:'20분',
+  i:['생연어(구이용) 2토막','시금치 반 단','소금, 후추, 올리브유, 레몬','참기름, 깨'],
+  s:['연어에 소금·후추를 뿌려요.','올리브유 두른 팬에 껍질 쪽부터 중불에서 4분, 뒤집어 3~4분 구워 가운데까지 불투명하게 익혀요.','시금치는 30초 데쳐 찬물에 헹구고 소금·참기름·깨로 무쳐요.','레몬을 살짝 뿌려 먹어요.'],
+  b:['구이용 연어','시금치','레몬'],p:'연어는 DHA가 많아요. 회나 훈제 연어 말고 완전히 익혀서 드세요.'},
+ shrimpaglio:{n:'새우 알리오올리오',t:'20분',
+  i:['스파게티면 200g','냉동 새우 10마리','마늘 8알, 올리브유 5큰술','브로콜리 조금, 소금, 가루 치즈'],
+  s:['면을 소금물에 8분 삶고 면수를 한 컵 남겨요.','올리브유에 편 마늘을 약불로 노릇하게 볶아요.','새우를 넣고 속까지 하얗고 탱글하게 완전히 익혀요.','면과 면수 반 컵을 넣어 섞고 소금으로 간해요.'],
+  b:['냉동 칵테일새우','스파게티면','올리브유'],p:'새우는 투명한 부분이 없을 때까지 익혀 주세요. 페퍼론치노는 속쓰림이 있으면 빼요.'},
+ dakbok:{n:'닭볶음탕 (순한 맛)',t:'45분',
+  i:['닭볶음탕용 닭 1kg','감자 2개, 당근 1/2개, 양파 1개','간장 4큰술, 설탕 1큰술, 다진 마늘 1큰술, 고춧가루 0.5큰술(생략 가능)','물 500ml'],
+  s:['닭은 끓는 물에 3분 데쳐 헹궈요.','냄비에 닭·물·양념을 넣고 끓으면 중불에서 15분 끓여요.','감자·당근·양파를 넣고 15분 더 끓여요.','닭 살을 찔러 맑은 물이 나오면 완성이에요.'],
+  b:['닭볶음탕용 닭','감자','당근'],p:'간장 베이스로 하면 맵지 않아 속이 편해요.'},
+ udon:{n:'유부 우동',t:'15분',
+  i:['냉동 우동면 2개','우동 육수(시판) 또는 코인육수 2알','조미 유부, 어묵, 대파','물 900ml'],
+  s:['물에 육수를 넣고 끓여요.','어묵과 유부를 넣고 3분 끓여요.','우동면을 넣고 2~3분 끓여 풀어 줘요.','대파를 올려요.'],
+  b:['냉동 우동면','우동 육수','어묵'],p:'국물이 짜니 다 마시지 않는 게 좋아요.'},
+ jeyuk:{n:'제육볶음 (덜 맵게) + 쌈',t:'25분',
+  i:['돼지 앞다리살 불고기용 400g','양파 1개, 대파','간장 2큰술, 고추장 1큰술, 설탕 1큰술, 다진 마늘 1큰술','쌈채소'],
+  s:['고기를 양념에 10분 재워요.','팬에 양파와 고기를 넣고 센불에서 볶아요.','고기 속까지 분홍빛 없이 완전히 익혀요.','깨끗이 씻은 쌈채소와 먹어요.'],
+  b:['돼지 앞다리살 불고기용','모둠 쌈채소','고추장'],p:'맵기는 고추장 양으로 조절하세요. 속쓰림이 있으면 간장 양념만으로도 맛있어요.'},
  soymilk:{n:'두유 + 통밀빵 + 치즈',t:'3분',
   i:['무가당 두유 1팩','통밀빵','슬라이스 치즈(살균 제품)'],
   s:['빵을 살짝 굽고 치즈를 올려요.','두유와 함께 먹어요.'],
   b:['무가당 두유','통밀식빵','슬라이스 치즈'],p:'시판 치즈는 대부분 살균 제품이라 괜찮아요.'}
 };
 
-// 요일별 기본 식단 [아침, 오전 간식, 점심, 오후 간식, 저녁] (0=일요일). '@'로 시작하면 요리 id
-const ROT=[
- ['@miyeok','귤 2개','@tomatopasta','구운 고구마','@baeksuk'],
- ['@eggtoast','크래커 + 슬라이스 치즈','@spinach','그릭요거트 + 바나나','@beefrice'],
- ['@nurungji','사과 + 땅콩버터','@bibim','완숙 삶은 계란 1개','@chickenveg'],
- ['@oat','바나나우유','@janchi','군밤 또는 견과류 한 줌','@mackerel'],
- ['@soymilk','블루베리 요거트','@creampasta','찐 옥수수','@suyuk'],
- ['@potatosoup','키위 2개','@gimbap','단호박찜','@sundubu'],
- ['@jeonbok','딸기','@bulgogi','데운 미니 소시지(속까지 뜨겁게)','@soya']
-];
+// 2주 순환 식단 [일어나서, 아점, 오후 간식, 저녁] (0=일요일). '@'로 시작하면 요리 id
+const ROT=[[ // 1주차
+ ['귤 2개','@tomatopasta','구운 고구마','@baeksuk'],
+ ['크래커 + 슬라이스 치즈','@spinach','그릭요거트 + 바나나','@beefrice'],
+ ['사과 + 땅콩버터','@bibim','완숙 삶은 계란 1개','@chickenveg'],
+ ['바나나우유','@janchi','군밤 또는 견과류 한 줌','@mackerel'],
+ ['블루베리 요거트','@creampasta','찐 옥수수','@suyuk'],
+ ['키위 2개','@gimbap','단호박찜','@sundubu'],
+ ['딸기','@bulgogi','떡 한두 조각','@soya']
+],[ // 2주차
+ ['무가당 두유','@tteokguk','귤 2개','@jeyuk'],
+ ['크래커 + 우유','@tomatoegg','요거트 + 그래놀라','@salmon'],
+ ['바나나','@miyeok','구운 고구마','@shrimpaglio'],
+ ['사과','@jeonbok','찐 옥수수','@dakbok'],
+ ['통밀빵 + 치즈','@udon','데운 미니 소시지(속까지 뜨겁게)','@bulgogi'],
+ ['키위 2개','@nurungji','감자수프 한 컵','@mackerel'],
+ ['딸기','@beefrice','견과류 한 줌','@suyuk']
+]];
+const WEEK0='2026-12-20';
+const rot=d=>ROT[Math.abs(Math.floor((dn(d)-dn(WEEK0))/7))%2][parse(d).getDay()];
 // 날짜별로 정해 둔 식단 (기본 식단보다 우선)
 const SPECIAL={
- '2026-12-21':{4:'@samgyeop'},
- '2026-12-22':{2:'@curry'}
+ '2026-12-21':{3:'@samgyeop'},
+ '2026-12-22':{1:'@curry'}
 };
-const SLOT=['아침','오전 간식','점심','오후 간식','저녁'];
+const SLOT=['wake','brunch','snack','dinner'];
 
 // ===== 배달·군것질 가이드 =====
 const DELI=[
@@ -658,7 +718,7 @@ const WEEK={
 };
 
 const today=key(new Date());
-const S={lmp:null,view:today,checks:new Set(),notes:{},tasks:new Set(),custom:[],memo:'',mealDate:today,mealOv:{},recipe:null,editing:null,shop:new Set(),qa:[],me:''};
+const S={lmp:null,view:today,checks:new Set(),notes:{},tasks:new Set(),custom:[],memo:'',mealDate:today,times:{...TDEF},mealOv:{},recipe:null,editing:null,shop:new Set(),qa:[],me:''};
 const ga=d=>dn(d)-dn(S.lmp);
 
 function renderTop(){
@@ -687,8 +747,10 @@ function renderChecks(){
  $('next').disabled=v>=today;$('tbtn').style.display=v===today?'none':'';
  let done=0;
  $('checks').innerHTML=DAILY.map(g=>{
-  const n=g.items.filter(([i])=>S.checks.has(v+'_'+i)).length;done+=n;
-  return `<div class="grp"><span>${g.g}</span><span>${n}/${g.items.length}</span></div>`+g.items.map(([i,t,s])=>`<button class="item" role="checkbox" aria-checked="${S.checks.has(v+'_'+i)}" data-c="${i}"><span class="box"></span><span class="lbl">${t}${s?`<small>${s}</small>`:''}</span></button>`).join('')
+  const req=g.items.filter(x=>!x[4]),n=req.filter(([i])=>S.checks.has(v+'_'+i)).length;done+=n;
+  return `<div class="grp"><span>${g.g}</span><span>${n}/${req.length}</span></div>`+g.items.map(([i,t,s,k])=>{
+   const meal=mealsFor(v),mi={m1:0,m2:1,m3:2,m4:3}[i],sub=mi!=null&&!s?label(meal[mi].v):s;
+   return `<button class="item" role="checkbox" aria-checked="${S.checks.has(v+'_'+i)}" data-c="${i}"><span class="box"></span><span class="lbl">${k?`<span class="tm">${S.times[k]}</span>`:''}${t}${sub?`<small>${esc(sub)}</small>`:''}</span></button>`}).join('')
  }).join('');
  $('meter').style.width=(done/NDAILY*100)+'%';
  const m=$('memo');if(document.activeElement!==m)m.value=S.notes[v]||'';
@@ -697,7 +759,7 @@ function renderChecks(){
 // ===== 식단 =====
 const week=()=>[...Array(7)].map((_,i)=>add(today,i));
 function mealsFor(d){
- const base=ROT[parse(d).getDay()].slice(),sp=SPECIAL[d]||{},ov=S.mealOv[d]||{};
+ const base=rot(d).slice(),sp=SPECIAL[d]||{},ov=S.mealOv[d]||{};
  return base.map((v,i)=>ov[i]!=null&&ov[i]!==''?{v:ov[i],mine:true}:{v:sp[i]??v,mine:false});
 }
 const label=v=>v.startsWith('@')?(DISH[v.slice(1)]?.n||v):v;
@@ -714,8 +776,8 @@ function renderMeals(){
  const md=S.mealDate;
  $('days').innerHTML=week().map(d=>{const x=parse(d);return `<button aria-pressed="${d===md}" data-md="${d}">${WD[x.getDay()]}<small>${d===today?'오늘':x.getDate()+'일'}</small></button>`}).join('');
  $('meals').innerHTML=mealsFor(md).map((m,i)=>{
-  const snack=i===1||i===3,id=m.v.startsWith('@')?m.v.slice(1):null,ed=S.editing===i;
-  return `<div class="meal ${snack?'snack':''}"><div class="h"><span>${SLOT[i]}</span><button data-ed="${i}" aria-label="${SLOT[i]} 바꾸기">✎</button></div>
+  const snack=i===0||i===2,id=m.v.startsWith('@')?m.v.slice(1):null,ed=S.editing===i;
+  return `<div class="meal ${snack?'snack':''}"><div class="h"><span>${TNAME[SLOT[i]]} · ${S.times[SLOT[i]]}</span><button data-ed="${i}" aria-label="${TNAME[SLOT[i]]} 바꾸기">✎</button></div>
   ${ed?`<input id="edin" value="${esc(m.mine?m.v:'')}" placeholder="${esc(label(m.v))}" enterkeyhint="done"><span style="font-size:12px;color:var(--muted)">비우고 저장하면 원래 메뉴로 돌아가요</span><button class="r" data-sv="${i}">저장</button>`
   :`<span class="n">${esc(label(m.v))}</span>${m.mine?'<span class="mine">직접 바꾼 메뉴</span>':''}${id&&DISH[id]?`<button class="r" data-rc="${id}">레시피</button>`:''}`}</div>`}).join('');
  const rc=$('recipe');
@@ -776,7 +838,8 @@ function renderLog(){
 }
 
 function renderMemo(){const m=$('pmemo');if(document.activeElement!==m)m.value=S.memo}
-function all(){renderTop();renderChecks();renderMeals();renderShop();renderDeli();renderTasks();renderPlan();renderLog();renderMemo();renderQA();if(S.lmp)$('lmp').value=S.lmp}
+function renderTimes(){for(const k in TDEF){const e=$('t_'+k);if(e&&document.activeElement!==e)e.value=S.times[k]}}
+function all(){renderTimes();renderTop();renderChecks();renderMeals();renderShop();renderDeli();renderTasks();renderPlan();renderLog();renderMemo();renderQA();if(S.lmp)$('lmp').value=S.lmp}
 all();
 
 // ===== Firebase =====
@@ -826,6 +889,7 @@ $('memo').addEventListener('input',e=>{const v=S.view,t=e.target.value;S.notes[v
 $('pmemo').addEventListener('input',e=>{S.memo=e.target.value;clearTimeout(pt);pt=setTimeout(()=>save('memo/main',{t:S.memo}),800)});
 function setLmp(v){if(!v)return;S.lmp=v;all();save('settings/main',{lmp:v})}
 $('lmp').addEventListener('change',e=>setLmp(e.target.value));
+$('tset').onclick=()=>{const t={};for(const k in TDEF)t[k]=$('t_'+k).value||TDEF[k];S.times=t;save('settings/times',t);all();$('tset').textContent='저장했어요';setTimeout(()=>$('tset').textContent='시간 저장',1500)};
 $('odate').value=today;
 $('oset').onclick=()=>{const d=$('odate').value,w=+$('ow').value,x=+$('od').value;if(!d||$('ow').value==='')return;setLmp(add(d,-(w*7+(x||0))))};
 
@@ -839,6 +903,7 @@ function listen(){
   onSnapshot(collection(db,'custom'),q=>{S.custom=q.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(a.at?.seconds||9e9)-(b.at?.seconds||9e9));renderTasks()},fail),
   onSnapshot(doc(db,'memo','main'),s=>{S.memo=s.exists()?(s.data().t||''):'';renderMemo()},fail),
   onSnapshot(query(collection(db,'meals'),where('d','>=',add(today,-1))),q=>{S.mealOv={};q.docs.forEach(x=>{const o=x.data();S.mealOv[o.d]=o.o||{}});if(S.editing==null)renderMeals();renderShop()},fail),
+  onSnapshot(doc(db,'settings','times'),s=>{if(s.exists()){S.times={...TDEF,...s.data()};all()}},fail),
   onSnapshot(collection(db,'shop'),q=>{S.shop=new Set(q.docs.map(x=>x.id));renderShop()},fail),
   onSnapshot(collection(db,'qa'),q=>{S.qa=q.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(b.at?.seconds||9e9)-(a.at?.seconds||9e9));renderQA()},fail)
  );
